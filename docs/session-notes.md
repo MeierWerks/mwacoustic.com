@@ -77,3 +77,10 @@
 - Evidence: generated-site rebuild, Python compile with isolated bytecode cache, focused legal/support assertions, internal-link resolution and `git diff --check` pass; the empty release configuration still generates no `/download/windows` page.
 - Status: source is complete but unpublished; exact source hashes are recorded in the SDS coordinator receipt and the public Windows badge remains fail-closed.
 - Next: mirror the exact approved legal bytes into the release candidate, qualify signed x64 and ARM64 MSIX files, insert their immutable Azure URLs/hashes, rebuild and publish only after public-byte readback passes.
+
+## 2026-11-13 — Windows terminal copy independent-review repair (Codex)
+- Scope: repair only the customer-facing inaccuracies found by independent re-review; keep the release route unpublished.
+- Changed: normal sign-in is now email and password, codes are limited to verification/MFA/reset, and the Visual C++ prerequisite must match the x64 or ARM64 package architecture.
+- Evidence: generated-site rebuild, isolated Python compile, corrected-copy assertions and `git diff --check` pass; Terms and Privacy source hashes remain unchanged.
+- Status: corrected Support source hash is recorded in the follow-up coordination receipt; the download route remains absent with blank artifact inputs.
+- Next: independently re-review the corrected candidate UI/support tip, then bind exact website hashes in package evidence before the signed-artifact gate.

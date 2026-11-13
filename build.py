@@ -321,7 +321,7 @@ COMPARE=[("Crossover design from measured FRD / ZMA",[1,1,0,0,0]),
  ("One live document from driver to cut file",[1,0,0,0,0])]
 CMP_LEGEND="● included · ◐ partial or build-it-yourself · – not offered"
 COMPAT=[("Mac","Apple silicon Mac (M1 or later) running macOS 14 Sonoma or later. SDS is a desktop application; the physics, optimizers, Workshop and rendering live here."),
- ("Windows","Windows 11 24H2 (build 26100 or later) on an x64 or ARM64 computer, with the current supported Microsoft Edge WebView2 Runtime and Microsoft Visual C++ 2015–2022 Redistributable."),
+ ("Windows","Windows 11 24H2 (build 26100 or later) on an x64 or ARM64 computer, with the current supported Microsoft Edge WebView2 Runtime and the Microsoft Visual C++ 2015–2022 Redistributable matching the downloaded package architecture."),
  ("iPhone and iPad","A companion app for iOS 17 or later: measurement capture with microphone calibration, AirPlay output routing, Resources, Add-ons, orders and cart. Limited capability by design; for full functionality use the desktop version."),
  ("Microphones","Any calibrated USB measurement microphone; UMIK, ECM8000 and EMM-6 are recognised automatically. Phone-mic calibration profiles are supported."),
  ("Input","3Dconnexion SpaceMouse for six-axis viewport navigation, alongside the mouse and trackpad."),
@@ -412,8 +412,8 @@ def windows_download_page():
             f'<h1 style="font-size:clamp(40px,5.5vw,76px)">Download SDS for Windows</h1>'
             f'<p class="lead">Version {E(WINDOWS_VERSION)} · Windows 11 24H2 (build 26100 or later)</p>'
             '<p>Choose the package that matches <span class="path">Settings ▸ System ▸ About ▸ System type</span>.</p>'
-            '<p>SDS requires the current supported Microsoft Edge WebView2 Runtime and Microsoft Visual C++ '
-            '2015–2022 Redistributable. Keep Windows Update current and use only Microsoft official installers if '
+            '<p>SDS requires the current supported Microsoft Edge WebView2 Runtime and the Microsoft Visual C++ '
+            '2015–2022 Redistributable matching the downloaded package architecture. Keep Windows Update current and use only Microsoft official installers if '
             'Windows reports a missing or damaged runtime.</p>'
             f'<div class="specs windows-download-grid">{choices}</div>'
             '<h2>Verify and install</h2>'
