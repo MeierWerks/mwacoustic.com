@@ -1,8 +1,9 @@
 SDS Terms of Use
 
-Effective: September 16, 2026
-Last updated: October 26, 2026
-Terms version: 7
+DRAFT — Bennett approval required before publication
+Proposed effective date: November 13, 2026
+Last updated: November 13, 2026
+Terms version: 8 (proposed)
 
 These Terms of Use ("Terms") are a binding agreement between you and MeierWerks Inc. ("MeierWerks," "we," "us," or "our") governing your use of SDS (Speaker Design Suite) for Windows, its account and sync services, MW-Assist, and related services (collectively, the "Service"). By creating an account, accepting these Terms in the app, or using the Service, you agree to these Terms and the Privacy Policy. If you do not agree, do not use the Service.
 
@@ -66,11 +67,11 @@ We may investigate suspected misuse and suspend or terminate access when reasona
 
 7. DIGITAL PURCHASES AND SUBSCRIPTIONS
 
-Digital features, subscriptions, and add-ons may be offered through MeierWerks or an authorized Windows distribution or payment channel. The purchase flow identifies the merchant and controls payment authorization, localized price, taxes where applicable, renewal, cancellation, account-sharing eligibility, and refunds under the merchant's terms.
+On Windows, MeierWerks offers digital feature packs, subscriptions, and add-ons through Stripe Checkout opened from inside SDS. Before you authorize payment, checkout identifies the product, price, currency, taxes where applicable, renewal interval for a subscription, and the applicable purchase terms. Stripe processes the payment details. MeierWerks receives authenticated transaction and subscription status needed to fulfill the purchase and maintain access.
 
-An auto-renewable subscription continues until canceled through the account used for that purchase. Cancellation takes effect according to the applicable merchant terms and ordinarily does not provide a refund for time already used. Use the subscription-management or refund process identified in the purchase receipt or account used for that transaction.
+An auto-renewable Stripe subscription continues until canceled through the subscription-management process identified inside SDS or in the purchase receipt. Cancellation stops future renewal and ordinarily takes effect at the end of the current paid period; it does not ordinarily provide a refund for time already used. Submit a refund request through support@meierwerks.com. A full refund, payment reversal, or dispute may revoke the corresponding digital entitlement. Nothing in this Section limits a refund or cancellation right that applicable law does not permit us to limit.
 
-We use merchant-signed or otherwise authenticated transaction information to unlock and reconcile digital access with your SDS account. You are responsible for using the purchase account and SDS account associated with the transaction. Deleting your SDS account does not cancel a subscription. Cancel it first: a subscription billed by MeierWerks through Stripe that is still set to renew must be canceled through its subscription-management page before the account can be deleted, and a subscription billed through any other merchant account continues to bill until you cancel it with that merchant.
+We use Stripe-signed or otherwise authenticated transaction information to unlock and reconcile digital access with your SDS account. An eligible purchase follows that SDS account on supported Windows and Mac devices when you sign in, subject to the applicable plan, product, sharing, and device-limit rules. You are responsible for using the SDS account associated with the transaction. Deleting your SDS account does not cancel a subscription. A Stripe subscription that is still set to renew must be canceled through its subscription-management page before the account can be deleted; once it is canceled, deleting the account ends any remaining paid access without a refund.
 
 8. PHYSICAL HARDWARE ORDERS
 
@@ -79,6 +80,8 @@ This Section applies to tangible products shipped for use outside the app, such 
 Availability and price are rechecked before a checkout session is created. A component without a valid current supplier price or confirmed availability is not eligible for purchase. We may reject or cancel an order if a product becomes unavailable, a price is clearly erroneous, fraud review fails, or fulfillment is not reasonably possible. If we cancel after capture, we will issue the appropriate refund.
 
 Products may be sourced or fulfilled by third-party distributors, including Parts Express. We may provide the supplier and carrier with the order, contact, and shipping information necessary to purchase, fulfill, track, return, or support the goods. Delivery dates are estimates, not guarantees.
+
+You may submit a cancellation request from the order in SDS or by contacting support. A request does not cancel the order immediately and is not guaranteed to be approved. We review the current fulfillment and purchasing records and, when the order has reached Parts Express or another supplier, request the supplier's confirmation. If the supplier confirms that the order can be canceled, we approve the request and issue any applicable refund. If the supplier declines, the goods have shipped, or fulfillment can no longer be stopped, we deny the request and the order continues; the return rules below then apply. We may approve without waiting for supplier confirmation only when our authoritative records establish that the order was never submitted to the supplier.
 
 Inspect a shipment promptly. Contact support@meierwerks.com within 30 days after delivery to request a return authorization for an unused stock item or to report a missing, incorrect, damaged, or defective item. Do not send a return without authorization. Return eligibility, shipping responsibility, restocking fees, and any product-specific exception will be disclosed with the order or return authorization. Custom-made, cut, engraved, configured, or fabricated goods are final sale except when defective, incorrectly made, or returnable under mandatory law. Nothing in this section limits non-waivable consumer rights.
 

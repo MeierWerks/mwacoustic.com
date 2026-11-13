@@ -50,6 +50,13 @@
 - `origin/gh-pages` remains unchanged; no Windows package or corrected draft was published.
 - Next: audit the exact candidate and payment/update acceptance, then add final approved copy only after those gates pass.
 
+## 2026-11-13 — Windows full-parity legal approval draft (Codex)
+- Scope: revise only the unpublished Windows Terms, Privacy and Support copy; no package, backend, download link or live branch change.
+- Changed: proposed Terms version 8 and matching Privacy/Support text now describe Windows Stripe digital commerce, shared entitlements and supplier-confirmed physical cancellation requests.
+- Evidence: generated pages, copy-source trace and exact changed-copy assertions will be validated before handoff.
+- Status: DRAFT — Bennett approval required; the disabled Windows button and `origin/gh-pages` remain unchanged.
+- Next: Bennett approves or edits the exact draft; then mirror the approved legal bytes into the final Windows candidate and bind their hashes to release evidence.
+
 ## 2026-11-12 — Windows download and legal draft (Codex)
 - Scope: prepare an unpublished Windows download UI plus Terms, Privacy and Support wording; do not publish or enable Windows paid checkout.
 - Changed: blue Apple badge, disabled red Windows badge below it, corrected glyph alignment/clipping, ARM64 compatibility text and conditional Windows/Stripe legal language.
