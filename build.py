@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble mwacoustic.com from Diane Meier's 'MW Acoustics Website' doc (Sep 10 2026) + Brand Guide WE02. No new copy — see COPY-SOURCES.md."""
-import html, pathlib, re, hashlib
+import html, pathlib, re, hashlib, urllib.parse
 ROOT=pathlib.Path(__file__).parent; SITE=ROOT/"site"; E=html.escape
 NAV=[("Home","index.html"),("About","about.html"),("Products","products.html"),("Software","software.html"),("Press","press.html"),("Contact","contact.html")]
 LINES=[  # Bennett, "Speaker Hardware products" email 2026-09-10; only Neodymium is live
@@ -143,16 +143,32 @@ SDS_QUOTE=("Quite frankly, it’s like nothing you’ve ever seen before.","Jay 
 SDS_TAG="The Power of an Engineering Studio in the Palm of Your Hand"  # Diane, updated copy 2026-09-15
 SDS_H2="The world of DIY sound just took a major leap forward"
 APPSTORE="https://apps.apple.com/us/app/sds-speaker-design-suite/id6788087317"   # Bennett, chat, 2026-09-14
-WINDOWS_DOWNLOAD=""  # Fail closed until the hosted ARM64 .appinstaller feed and full-parity receipt pass.
 WINDOWS_VERSION="1.1.4.0"
-WINDOWS_DISCLOSURE=""  # Set only after the full-parity release and final legal copy are approved.
+WINDOWS_X64_DOWNLOAD=""   # Immutable, final-SHA Azure blob URL only.
+WINDOWS_ARM64_DOWNLOAD="" # Immutable, final-SHA Azure blob URL only.
+WINDOWS_X64_SHA256=""     # Full 64-character lowercase package digest.
+WINDOWS_ARM64_SHA256=""   # Full 64-character lowercase package digest.
+WINDOWS_BLOB_ORIGIN="https://meierwerkssdsdownloads.blob.core.windows.net"
+def windows_asset_ready(url, digest, architecture):
+    if not re.fullmatch(r"[0-9a-f]{64}", digest): return False
+    parsed=urllib.parse.urlsplit(url)
+    origin=urllib.parse.urlsplit(WINDOWS_BLOB_ORIGIN)
+    if (parsed.scheme, parsed.netloc, parsed.query, parsed.fragment) != (origin.scheme, origin.netloc, "", ""): return False
+    filename=parsed.path.rsplit("/",1)[-1].lower()
+    return (parsed.path.startswith("/windows/") and filename.endswith(".msix") and
+            architecture in filename and digest in filename)
+WINDOWS_RELEASE_READY=(windows_asset_ready(WINDOWS_X64_DOWNLOAD, WINDOWS_X64_SHA256, "x64") and
+                       windows_asset_ready(WINDOWS_ARM64_DOWNLOAD, WINDOWS_ARM64_SHA256, "arm64") and
+                       WINDOWS_X64_DOWNLOAD != WINDOWS_ARM64_DOWNLOAD)
+WINDOWS_DOWNLOAD="/download/windows" if WINDOWS_RELEASE_READY else ""
+WINDOWS_DISCLOSURE="Windows 11 · x64 and ARM64" if WINDOWS_RELEASE_READY else ""
 SDS_PLATFORM="SDS is a desktop application for Mac and Windows. A companion iOS app is available with limited capability; for full functionality, use the desktop version."
 
 def download_badges():
     apple='''<a class="store-badge apple" href="%s" rel="noopener" data-download-platform="apple" aria-label="Download SDS on the Apple App Store"><span class="store-mark apple-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download on the</span><span class="store-title">App Store</span></span></a>''' % APPSTORE
     copy='''<span class="store-mark windows-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download for</span><span class="store-title">Windows</span></span>'''
     if WINDOWS_DOWNLOAD:
-        windows='<a class="store-badge windows" href="%s" rel="noopener" data-download-platform="windows" aria-label="Download SDS for Windows ARM64, version %s">%s</a>' % (E(WINDOWS_DOWNLOAD), E(WINDOWS_VERSION), copy)
+        windows='<a class="store-badge windows" href="%s" data-download-platform="windows" aria-label="Download SDS for Windows x64 or ARM64, version %s">%s</a>' % (E(WINDOWS_DOWNLOAD), E(WINDOWS_VERSION), copy)
     else:
         windows='<span class="store-badge windows is-pending" aria-disabled="true" title="Windows download is being prepared">%s</span>' % copy
     disclosure=('<p class="windows-release-note">%s</p>' % E(WINDOWS_DISCLOSURE)) if WINDOWS_DOWNLOAD and WINDOWS_DISCLOSURE else ''
@@ -237,7 +253,7 @@ COMPARE=[("Crossover design from measured FRD / ZMA",[1,1,0,0,0]),
  ("One live document from driver to cut file",[1,0,0,0,0])]
 CMP_LEGEND="● included · ◐ partial or build-it-yourself · – not offered"
 COMPAT=[("Mac","Apple silicon Mac (M1 or later) running macOS 14 Sonoma or later. SDS is a desktop application; the physics, optimizers, Workshop and rendering live here."),
- ("Windows","Windows 11 on an ARM64 computer for this release. An x64 release will follow."),
+ ("Windows","Windows 11 on an x64 or ARM64 computer."),
  ("iPhone and iPad","A companion app for iOS 17 or later: measurement capture with microphone calibration, AirPlay output routing, Resources, Add-ons, orders and cart. Limited capability by design; for full functionality use the desktop version."),
  ("Microphones","Any calibrated USB measurement microphone; UMIK, ECM8000 and EMM-6 are recognised automatically. Phone-mic calibration profiles are supported."),
  ("Input","3Dconnexion SpaceMouse for six-axis viewport navigation, alongside the mouse and trackpad."),
@@ -318,11 +334,28 @@ windows_privacy=legal_page("docs/copy/windows-privacy.txt")
 windows_terms=legal_page("docs/copy/windows-terms.txt")
 support=f'<section><div class="wrap legal">{(ROOT/"docs/copy/support-body.html").read_text()}</div></section>'
 
+def windows_download_page():
+    def choice(name, url, digest):
+        return (f'<article class="spec"><h2>{E(name)}</h2>'
+                f'<div class="buttons"><a href="{E(url)}" rel="noopener" data-download-platform="windows-{E(name.lower())}">Download {E(name)} package</a></div>'
+                f'<p class="fine">SHA-256<br><code style="overflow-wrap:anywhere">{E(digest)}</code></p></article>')
+    choices=choice("x64", WINDOWS_X64_DOWNLOAD, WINDOWS_X64_SHA256)+choice("ARM64", WINDOWS_ARM64_DOWNLOAD, WINDOWS_ARM64_SHA256)
+    return (f'<section><div class="wrap legal"><p class="eyebrow">SDS for Windows</p>'
+            f'<h1 style="font-size:clamp(40px,5.5vw,76px)">Download SDS for Windows</h1>'
+            f'<p class="lead">Version {E(WINDOWS_VERSION)} · Windows 11</p>'
+            '<p>Choose the package that matches <span class="path">Settings ▸ System ▸ About ▸ System type</span>.</p>'
+            f'<div class="specs" style="grid-template-columns:repeat(2,minmax(0,1fr))">{choices}</div>'
+            '<h2>Install</h2><p>Open the downloaded MSIX package and follow the Windows installation prompts. '
+            'The verified publisher must read <strong>MeierWerks Inc.</strong></p>'
+            '<p class="meta"><a href="/terms/windows">Windows Terms of Use</a> &nbsp;·&nbsp; '
+            '<a href="/privacy/windows">Windows Privacy Policy</a> &nbsp;·&nbsp; <a href="/support">SDS Support</a></p>'
+            '</div></section>')
+
 
 # Per-page description + structured data. Descriptions are approved copy reused verbatim (invariant 1).
 SDS_LD={"@context":"https://schema.org","@type":"SoftwareApplication","name":"SDS / Speaker Design Suite",
  "alternateName":"Speaker Design Suite","applicationCategory":"DesignApplication","applicationSubCategory":"Loudspeaker design",
- "operatingSystem":"macOS 14 Sonoma or later (Apple silicon); Windows 11 (ARM64); iOS 17 or later (companion)",
+ "operatingSystem":"macOS 14 Sonoma or later (Apple silicon); Windows 11 (x64 or ARM64); iOS 17 or later (companion)",
  "description":SDS_P,"url":f"{SITE_URL}/software","downloadUrl":APPSTORE,"installUrl":APPSTORE,
  "softwareHelp":f"{SITE_URL}/support","image":f"{SITE_URL}/assets/img/sds/workspaces/crossover-card.jpg",
  "publisher":{"@type":"Organization","name":"MW Acoustics","url":SITE_URL},
@@ -344,6 +377,9 @@ pages={  # fn: (title, body, nav-current, description, extra JSON-LD, og image, 
  "terms.html":("Terms of Use — MW Acoustics",terms,None,ABOUT_H+".",[],None,"website"),
  "terms/windows.html":("Windows Terms of Use — MW Acoustics",windows_terms,None,ABOUT_H+".",[],None,"website"),
  "support.html":("SDS Support — MW Acoustics",support,None,SDS_PLATFORM,[],None,"website")}
+if WINDOWS_RELEASE_READY:
+    pages["download/windows.html"]=("Download SDS for Windows — MW Acoustics",windows_download_page(),None,
+                                    "Download SDS for Windows 11 on x64 or ARM64.",[],None,"website")
 def root_absolute_assets(html):
     """Make shared shell assets root-relative for pages below the site root."""
     return re.sub(r'(href|src)="(assets/|favicon|icon-192|apple-touch-icon)', r'\1="/\2', html)
