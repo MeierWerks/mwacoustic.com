@@ -181,10 +181,19 @@ def verify_remote_windows_asset(url, digest, architecture):
             encoding=(response.headers.get("Content-Encoding") or "identity").strip().lower()
             if encoding not in ("identity", ""):
                 raise RuntimeError(f"unexpected Content-Encoding {encoding!r}")
-            expected_length=response.headers.get("Content-Length")
-            expected_length=int(expected_length) if expected_length is not None else None
-            if expected_length is not None and expected_length <= 0:
-                raise RuntimeError("empty Content-Length")
+            transfer_encoding=(response.headers.get("Transfer-Encoding") or "").strip()
+            if transfer_encoding:
+                raise RuntimeError(f"unexpected Transfer-Encoding {transfer_encoding!r}")
+            content_range=(response.headers.get("Content-Range") or "").strip()
+            if content_range:
+                raise RuntimeError(f"unexpected Content-Range {content_range!r}")
+            expected_length_raw=response.headers.get("Content-Length")
+            if expected_length_raw is None:
+                raise RuntimeError("missing Content-Length")
+            expected_length_raw=expected_length_raw.strip()
+            if not re.fullmatch(r"[1-9][0-9]*", expected_length_raw):
+                raise RuntimeError(f"invalid Content-Length {expected_length_raw!r}")
+            expected_length=int(expected_length_raw)
             package_hash=hashlib.sha256(); byte_count=0; prefix=b""
             while True:
                 chunk=response.read(WINDOWS_DOWNLOAD_CHUNK_BYTES)
@@ -195,7 +204,7 @@ def verify_remote_windows_asset(url, digest, architecture):
         raise RuntimeError(f"could not verify public {architecture} package: {exc}") from exc
     if prefix != b"PK\x03\x04":
         raise RuntimeError(f"public {architecture} asset is not an MSIX/ZIP payload")
-    if expected_length is not None and byte_count != expected_length:
+    if byte_count != expected_length:
         raise RuntimeError(f"public {architecture} package length changed while reading")
     actual_digest=package_hash.hexdigest()
     if actual_digest != digest:
