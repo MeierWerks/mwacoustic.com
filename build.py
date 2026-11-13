@@ -178,18 +178,19 @@ def verify_remote_windows_asset(url, digest, architecture):
                 raise RuntimeError(f"HTTP {getattr(response, 'status', 'unknown')}")
             if response.geturl() != url:
                 raise RuntimeError("redirected away from the pinned Azure blob URL")
-            encoding=(response.headers.get("Content-Encoding") or "identity").strip().lower()
-            if encoding not in ("identity", ""):
-                raise RuntimeError(f"unexpected Content-Encoding {encoding!r}")
-            transfer_encoding=(response.headers.get("Transfer-Encoding") or "").strip()
-            if transfer_encoding:
-                raise RuntimeError(f"unexpected Transfer-Encoding {transfer_encoding!r}")
-            content_range=(response.headers.get("Content-Range") or "").strip()
-            if content_range:
-                raise RuntimeError(f"unexpected Content-Range {content_range!r}")
-            expected_length_raw=response.headers.get("Content-Length")
-            if expected_length_raw is None:
-                raise RuntimeError("missing Content-Length")
+            encoding_values=response.headers.get_all("Content-Encoding") or []
+            if len(encoding_values) > 1:
+                raise RuntimeError("ambiguous Content-Encoding headers")
+            if encoding_values and encoding_values[0].strip().lower() != "identity":
+                raise RuntimeError(f"unexpected Content-Encoding {encoding_values[0]!r}")
+            if response.headers.get_all("Transfer-Encoding"):
+                raise RuntimeError("unexpected Transfer-Encoding header")
+            if response.headers.get_all("Content-Range"):
+                raise RuntimeError("unexpected Content-Range header")
+            length_values=response.headers.get_all("Content-Length") or []
+            if len(length_values) != 1:
+                raise RuntimeError("missing or ambiguous Content-Length")
+            expected_length_raw=length_values[0]
             expected_length_raw=expected_length_raw.strip()
             if not re.fullmatch(r"[1-9][0-9]*", expected_length_raw):
                 raise RuntimeError(f"invalid Content-Length {expected_length_raw!r}")
