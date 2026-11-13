@@ -18,11 +18,15 @@ Acceptance is recorded by policy version and timestamp. A material Terms update 
 
 3. APP LICENSE
 
-The app is licensed, not sold. Subject to these Terms and any additional terms displayed by the authorized Windows distribution channel through which you acquire the app, MeierWerks grants you a limited, personal, non-exclusive, non-transferable, revocable license to use the Service on compatible Windows devices you own or control.
+The app is licensed, not sold. Subject to these Terms, MeierWerks grants you a limited, personal, non-exclusive, non-transferable, revocable license to use the Service on compatible Windows devices you own or control.
 
 You may not copy, sublicense, rent, lease, sell, redistribute, scrape, reverse engineer, decompile, bypass access controls, defeat entitlements, extract source code, or use the Service to create or train a competing product, except to the limited extent a restriction is prohibited by applicable law or an applicable open-source license.
 
-MeierWerks is responsible for operating and supporting the Service. An authorized Windows distribution channel may impose additional acquisition, installation, update, refund, or device rules under its own terms, but those channel terms do not reduce responsibilities that applicable law places on MeierWerks.
+The public Windows release is distributed directly by MeierWerks as a signed Microsoft MSIX package through https://mwacoustic.com. The official download page identifies the supported Windows version and architecture, the package SHA-256, the verified publisher, and any required Microsoft runtime components. Install only a package whose publisher is MeierWerks Inc. and whose SHA-256 matches the official page.
+
+SDS checks MeierWerks-authenticated update metadata and offers only packages admitted to the same signed release channel. An update may replace the installed program while leaving your local projects and application data in place. You may uninstall SDS through Windows Settings. Uninstalling the program does not itself delete cloud data, cancel a subscription, or end every account session; Section 13 and the Privacy Policy explain those separate steps.
+
+MeierWerks is responsible for distributing, updating, operating, and supporting the Service. Microsoft supplies the Windows platform and runtime components but is not the seller or support provider for this direct release.
 
 4. YOUR PROJECTS, DESIGN DATA, AND PLAN RIGHTS
 
@@ -66,7 +70,7 @@ We may investigate suspected misuse and suspend or terminate access when reasona
 
 7. DIGITAL PURCHASES AND SUBSCRIPTIONS
 
-On Windows, MeierWerks offers digital feature packs, subscriptions, and add-ons through Stripe Checkout opened from inside SDS. Before you authorize payment, checkout identifies the product, price, currency, taxes where applicable, renewal interval for a subscription, and the applicable purchase terms. Stripe processes the payment details. MeierWerks receives authenticated transaction and subscription status needed to fulfill the purchase and maintain access.
+When digital checkout is available in SDS for Windows, MeierWerks offers digital feature packs, subscriptions, and add-ons through Stripe Checkout opened from inside SDS. If checkout is unavailable or the app cannot obtain a current authenticated offer, SDS does not present a payable offer and no purchase is completed. Before you authorize payment, checkout identifies the product, price, currency, taxes where applicable, renewal interval for a subscription, and the applicable purchase terms. Stripe processes the payment details. MeierWerks receives authenticated transaction and subscription status needed to fulfill the purchase and maintain access.
 
 An auto-renewable Stripe subscription continues until canceled through the subscription-management process identified inside SDS or in the purchase receipt. Cancellation stops future renewal and ordinarily takes effect at the end of the current paid period; it does not ordinarily provide a refund for time already used. Submit a refund request through support@meierwerks.com. A full refund, payment reversal, or dispute may revoke the corresponding digital entitlement. Nothing in this Section limits a refund or cancellation right that applicable law does not permit us to limit.
 
@@ -111,6 +115,8 @@ We are not responsible for an external site, supplier, carrier, payment service,
 13. PRIVACY AND ACCOUNT DELETION
 
 The Privacy Policy explains our data practices and your choices. You may initiate account deletion in Settings. Deletion removes the account and associated personal information that we are not legally required to retain. A manual deletion process may take up to 30 days after verification. Cancel any subscription before you delete your account. While a subscription billed by MeierWerks through Stripe is still set to renew, the account is not deleted until you cancel it; once it is canceled, deleting the account ends any remaining paid time without a refund. Billing through any other merchant account continues until you cancel it through that merchant.
+
+Uninstalling SDS is different from signing out, ending a device session, deleting local project and application data, deleting your cloud account, and canceling billing. Before removing SDS from a shared or transferred computer, sign out and end the device session in Settings > Account. If you also want to remove local data, back up any projects you want to keep, uninstall SDS, and then remove the SDS data folder identified on the Support page. Use Settings > Account > Delete account, or contact privacy@meierwerks.com, to request deletion of cloud account data.
 
 14. SUSPENSION AND TERMINATION
 

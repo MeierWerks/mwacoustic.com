@@ -70,3 +70,10 @@
 - Evidence: source `cmp` checks, SHA-256 checks, generated-text parity assertions, Python compilation, `git diff --check`, fail-closed assertions and six local HTTP 200 checks passed.
 - Status: unpublished review source is complete; Windows Terms hash `ac0803b…d501`, Windows Privacy hash `0b68ba5…fad2a2`; Support remains conditional and visibly marked as a draft.
 - Next: retain the empty Windows URL until signed-package verification, then set the immutable URL, re-run the same checks and publish only through the human-gated release process.
+
+## 2026-11-13 — Windows terminal legal/support release slice (Codex)
+- Scope: complete only the Windows direct-download Terms, Privacy, Support and prerequisite copy; do not alter Mac/iOS legal sources or enable an unverified download.
+- Changed: added direct signed-MSIX/update wording, conditional Stripe offers, Windows 11 24H2/WebView2/Visual C++ requirements, browser-return sign-in help, redacted diagnostics, and separate session/uninstall/local/cloud/billing removal steps.
+- Evidence: generated-site rebuild, Python compile with isolated bytecode cache, focused legal/support assertions, internal-link resolution and `git diff --check` pass; the empty release configuration still generates no `/download/windows` page.
+- Status: source is complete but unpublished; exact source hashes are recorded in the SDS coordinator receipt and the public Windows badge remains fail-closed.
+- Next: mirror the exact approved legal bytes into the release candidate, qualify signed x64 and ARM64 MSIX files, insert their immutable Azure URLs/hashes, rebuild and publish only after public-byte readback passes.
