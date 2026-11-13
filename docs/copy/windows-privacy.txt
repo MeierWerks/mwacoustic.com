@@ -62,7 +62,7 @@ For EEA and UK users, our legal bases are performance of a contract, compliance 
 
 4. HOW WE DISCLOSE INFORMATION
 
-We do not sell personal information. We do not share personal information for cross-context behavioral advertising, and the app does not use third-party advertising trackers.
+Within the SDS Windows application, we do not sell personal information or share it for cross-context behavioral advertising, and the app does not use third-party advertising trackers. On our public website, optional marketing pixels may constitute "sharing" under certain laws only after consent; see Website Data below.
 
 We may sell or license products, services, designs, models, benchmarks, or datasets developed from Project Materials as permitted by the Terms, or from aggregated or de-identified information. We do not treat the sale or license of genuinely de-identified material as a sale of personal information, and we do not sell an identifiable user's raw project file or personal information.
 
@@ -112,7 +112,7 @@ Depending on where you live, you may have rights to:
 - appeal a denied request where local law provides that right; and
 - complain to your local privacy or data-protection authority.
 
-California and other U.S. state residents may also have rights to know, correct, delete, and obtain a copy of personal information and to opt out of sale, sharing, targeted advertising, or qualifying profiling. We do not sell personal information or share it for cross-context behavioral advertising. We will not discriminate against you for exercising a privacy right.
+California and other U.S. state residents may also have rights to know, correct, delete, and obtain a copy of personal information and to opt out of sale, sharing, targeted advertising, or qualifying profiling. Within the SDS Windows application, we do not sell personal information or share it for cross-context behavioral advertising. On our public website, optional marketing pixels may constitute "sharing" under certain laws only after consent; the opt-out and consent controls described in Website Data below apply. We will not discriminate against you for exercising a privacy right.
 
 Submit a request in the app or email privacy@meierwerks.com. We may verify your identity and authority before completing a request. Authorized agents may submit requests where local law permits. We respond within the period required by applicable law.
 
@@ -152,7 +152,7 @@ Privacy: privacy@meierwerks.com
 Support: support@meierwerks.com
 Website: https://meierwerks.com
 
-14. THE MW ACOUSTICS WEBSITE, COOKIES, AND ANALYTICS
+14. WEBSITE DATA, COOKIES, AND ANALYTICS
 
 This section covers the website at https://mwacoustic.com (the "Site").
 
