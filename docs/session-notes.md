@@ -84,3 +84,9 @@
 - Evidence: generated-site rebuild, isolated Python compile, corrected-copy assertions and `git diff --check` pass; Terms and Privacy source hashes remain unchanged.
 - Status: corrected Support source hash is recorded in the follow-up coordination receipt; the download route remains absent with blank artifact inputs.
 - Next: independently re-review the corrected candidate UI/support tip, then bind exact website hashes in package evidence before the signed-artifact gate.
+
+## 2026-11-16 — SDS image refresh (Claude)
+- Software hero → new multi-cell front render (sds-workshop-render-v3.webp, top-anchored crop).
+- Workshop slot in laptop + carousel → rear Workshop shot (workspaces/workshop-v2.webp).
+- Originals kept in assets-src/img/sds/*-20261116.webp. Old files left in place, unreferenced.
+- Not published; more images from Bennett pending.
