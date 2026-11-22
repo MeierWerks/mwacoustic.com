@@ -50,6 +50,13 @@
 - `origin/gh-pages` remains unchanged; no Windows package or corrected draft was published.
 - Next: audit the exact candidate and payment/update acceptance, then add final approved copy only after those gates pass.
 
+## 2026-11-13 — Windows full-parity legal approval draft (Codex)
+- Scope: revise only the unpublished Windows Terms, Privacy and Support copy; no package, backend, download link or live branch change.
+- Changed: proposed Terms version 8 and matching Privacy/Support text now describe Windows Stripe digital commerce, shared entitlements and supplier-confirmed physical cancellation requests.
+- Evidence: generated pages, copy-source trace and exact changed-copy assertions will be validated before handoff.
+- Status: DRAFT — Bennett approval required; the disabled Windows button and `origin/gh-pages` remain unchanged.
+- Next: Bennett approves or edits the exact draft; then mirror the approved legal bytes into the final Windows candidate and bind their hashes to release evidence.
+
 ## 2026-11-12 — Windows download and legal draft (Codex)
 - Scope: prepare an unpublished Windows download UI plus Terms, Privacy and Support wording; do not publish or enable Windows paid checkout.
 - Changed: blue Apple badge, disabled red Windows badge below it, corrected glyph alignment/clipping, ARM64 compatibility text and conditional Windows/Stripe legal language.
@@ -63,6 +70,21 @@
 - Evidence: source `cmp` checks, SHA-256 checks, generated-text parity assertions, Python compilation, `git diff --check`, fail-closed assertions and six local HTTP 200 checks passed.
 - Status: unpublished review source is complete; Windows Terms hash `ac0803b…d501`, Windows Privacy hash `0b68ba5…fad2a2`; Support remains conditional and visibly marked as a draft.
 - Next: retain the empty Windows URL until signed-package verification, then set the immutable URL, re-run the same checks and publish only through the human-gated release process.
+
+## 2026-11-13 — Windows terminal legal/support release slice (Codex)
+- Scope: complete only the Windows direct-download Terms, Privacy, Support and prerequisite copy; do not alter Mac/iOS legal sources or enable an unverified download.
+- Changed: added direct signed-MSIX/update wording, conditional Stripe offers, Windows 11 24H2/WebView2/Visual C++ requirements, browser-return sign-in help, redacted diagnostics, and separate session/uninstall/local/cloud/billing removal steps.
+- Evidence: generated-site rebuild, Python compile with isolated bytecode cache, focused legal/support assertions, internal-link resolution and `git diff --check` pass; the empty release configuration still generates no `/download/windows` page.
+- Status: source is complete but unpublished; exact source hashes are recorded in the SDS coordinator receipt and the public Windows badge remains fail-closed.
+- Next: mirror the exact approved legal bytes into the release candidate, qualify signed x64 and ARM64 MSIX files, insert their immutable Azure URLs/hashes, rebuild and publish only after public-byte readback passes.
+
+## 2026-11-13 — Windows terminal copy independent-review repair (Codex)
+- Scope: repair only the customer-facing inaccuracies found by independent re-review; keep the release route unpublished.
+- Changed: normal sign-in is now email and password, codes are limited to verification/MFA/reset, and the Visual C++ prerequisite must match the x64 or ARM64 package architecture.
+- Evidence: generated-site rebuild, isolated Python compile, corrected-copy assertions and `git diff --check` pass; Terms and Privacy source hashes remain unchanged.
+- Status: corrected Support source hash is recorded in the follow-up coordination receipt; the download route remains absent with blank artifact inputs.
+- Next: independently re-review the corrected candidate UI/support tip, then bind exact website hashes in package evidence before the signed-artifact gate.
+
 ## 2026-11-16 — SDS image refresh (Claude)
 - Software hero → new multi-cell front render (sds-workshop-render-v3.webp, top-anchored crop).
 - Workshop slot in laptop + carousel → rear Workshop shot (workspaces/workshop-v2.webp).
@@ -73,3 +95,10 @@
 - Follow-up: transmission-line tower tile → horn bookshelf rear render, padded to 4:3 by extending its background (builds/build-horn-bookshelf-rear.webp); old build-tl-tower.jpg unreferenced.
 - Follow-up: cherry tower tile → three-way tower render (builds/build-three-way-tower.webp); old build-cherry-tower.jpg unreferenced. All four build tiles now new.
 - Fix: hero had the app parts-list overlay faintly visible on narrow screens; painted out with floor tone.
+
+## 2026-11-21 — Windows download website reconciliation (Codex)
+- Reconciled the Windows website branch with GitHub `main` at `547d666` and preserved both handoff histories.
+- Matched configured Windows package URLs to the versioned, architecture-specific filenames emitted by the SDS signer.
+- Rebuilt the site and verified the pinned Terms and Privacy, upstream SDS images, and Apple download link.
+- Offline checks rejected partial inputs, wrong names, and mismatched bytes. Both valid fixture hashes generated the chooser, and clearing the inputs removed it.
+- The download is disabled. The website can be activated after both native installers pass verification and their canonical hosted URLs and hashes are available.

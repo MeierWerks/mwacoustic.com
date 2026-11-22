@@ -1,9 +1,9 @@
 SDS Privacy Policy
 
-Effective: September 16, 2026
-Last updated: October 26, 2026
+Effective: November 13, 2026
+Last updated: November 13, 2026
 
-This Privacy Policy explains how MeierWerks Inc. ("MeierWerks," "we," "us," or "our") collects, uses, discloses, retains, and protects personal information when you use SDS (Speaker Design Suite) for Windows, its account and sync services, MW-Assist, and physical-hardware checkout (collectively, the "Service").
+This Privacy Policy explains how MeierWerks Inc. ("MeierWerks," "we," "us," or "our") collects, uses, discloses, retains, and protects personal information when you use SDS (Speaker Design Suite) for Windows, its account and sync services, MW-Assist, digital purchases and subscriptions, and physical-hardware checkout (collectively, the "Service").
 
 1. WHO WE ARE
 
@@ -25,13 +25,13 @@ Measurement information. We process acoustic measurements, frequency-response da
 
 MW-Assist and AI-assisted feature information. When you choose to use MW-Assist or another disclosed AI-assisted feature, the Service sends the text you enter and relevant conversation, project, workspace, datasheet, or image context through our authenticated server to our AI service provider, currently Anthropic, so the requested response or analysis can be generated. The app discloses this transfer and asks for your permission before an AI-assisted feature sends anything for the first time, and you can turn MW-Assist off at any time from the assistant's options menu. Do not submit information that you are not authorized to share.
 
-Digital-purchase information. MeierWerks or the authorized Windows distribution or payment channel identified in the purchase flow processes payment for subscriptions and digital add-ons. We receive transaction identifiers, product identifiers, subscription status, expiration or revocation status, and related receipt or entitlement information needed to unlock and reconcile digital access. When a separate merchant processes the transaction, we do not receive your full payment-card details from that merchant.
+Digital-purchase information. When digital checkout is available and you choose to start a purchase inside SDS for Windows, Stripe processes payment for subscriptions, feature packs, and digital add-ons. We receive transaction and customer identifiers, product and price identifiers, amount and currency, tax status, subscription status and renewal dates, payment, refund, reversal, or dispute status, and related receipt and entitlement information needed to fulfill the purchase, restore access, reconcile that access across supported devices, and provide support. Stripe, not MeierWerks, receives and processes your full card number and security code. If checkout is unavailable or SDS cannot obtain a current authenticated offer, the app does not send payment details or complete a digital purchase.
 
-Physical-order information. Stripe processes payment for shipped physical hardware. We receive order items, amounts, currency, payment and fulfillment status, contact details, shipping address, taxes, shipping method, tracking information, refunds, disputes, and supplier references needed to fulfill and support the order. Stripe, not MeierWerks, receives and processes your full card number and security code.
+Physical-order information. Stripe processes payment for shipped physical hardware. We receive order items, amounts, currency, payment and fulfillment status, contact details, shipping address, taxes, shipping method, tracking information, cancellation requests and decisions, refunds, disputes, and supplier and purchasing references needed to fulfill and support the order. When you request cancellation, we use the internal fulfillment and purchasing record and, when necessary, exchange the request, order status, and decision with Parts Express or another applicable supplier. Stripe, not MeierWerks, receives and processes your full card number and security code.
 
 Support and communications. We collect information you send when you contact us, submit a privacy request, or report a problem. Support diagnostics may include app and operating-system versions, device type, selected workspace, sync state, and redacted error information. The support flow is designed to exclude credentials, API keys, authentication tokens, full project contents, and account identifiers from diagnostics.
 
-Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class and the name Windows reports for the device when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, it is linked to your account only while a lease exists, and it is not used for tracking. You can see your active devices and end their sessions from Settings > Account.
+Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class and the name Windows reports for the device when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, it is linked to your account only while a lease exists, and it is not used for tracking. You can see active devices in Settings > Account. Account menu > Log out ends this PC session; Settings > Account > Log out of all devices ends every account session.
 
 Security and service information. Our providers and systems may process IP address, device and operating-system information, app version, sign-in and session events, request timestamps, service logs, crash or error information, fraud signals, and security events needed to operate and protect the Service.
 
@@ -46,8 +46,8 @@ We use personal information to:
 - create, authenticate, secure, and support your account;
 - provide project storage and cross-device sync;
 - provide measurements, simulations, MW-Assist, and other requested features;
-- verify authenticated digital purchases and maintain digital entitlements;
-- price, process, fulfill, support, refund, and account for physical orders;
+- verify authenticated digital purchases and maintain and restore digital entitlements on supported devices;
+- price, process, fulfill, track, support, review cancellation requests for, refund, and account for physical orders;
 - communicate service, security, purchase, support, and policy notices;
 - detect errors, fraud, abuse, and security incidents;
 - comply with tax, accounting, legal, and regulatory obligations;
@@ -62,19 +62,19 @@ For EEA and UK users, our legal bases are performance of a contract, compliance 
 
 4. HOW WE DISCLOSE INFORMATION
 
-We do not sell personal information. We do not share personal information for cross-context behavioral advertising, and the app does not use third-party advertising trackers.
+Within the SDS Windows application, we do not sell personal information or share it for cross-context behavioral advertising, and the app does not use third-party advertising trackers. On our public website, optional marketing pixels may constitute "sharing" under certain laws only after consent; see Website Data below.
 
 We may sell or license products, services, designs, models, benchmarks, or datasets developed from Project Materials as permitted by the Terms, or from aggregated or de-identified information. We do not treat the sale or license of genuinely de-identified material as a sale of personal information, and we do not sell an identifiable user's raw project file or personal information.
 
 We disclose information only as reasonably necessary to:
 
 - Supabase, for authentication, database, storage, Edge Functions, and account sync;
-- authorized Windows distribution and payment channels, for app distribution, billing, and transaction verification;
+- authorized Windows distribution channels, for app distribution and updates;
 - Apple, if you choose Sign in with Apple through the Windows OAuth sign-in flow;
 - Google, if you choose Google sign-in;
 - Anthropic, when you choose MW-Assist or an AI-assisted feature;
-- Stripe, for physical-goods payment processing, tax, fraud controls, and receipts;
-- component suppliers, carriers, and fulfillment providers, including Parts Express where applicable, for availability, purchasing, shipment, returns, and order support;
+- Stripe, for digital and physical payment processing, subscriptions, billing management, transaction verification, tax, fraud controls, receipts, refunds, reversals, and disputes;
+- component suppliers, carriers, and fulfillment providers, including Parts Express where applicable, for availability, purchasing, shipment, tracking, cancellation requests and decisions, returns, and order support;
 - support, security, diagnostics, hosting, email, and professional advisers acting for us; and
 - courts, regulators, law enforcement, or other parties when required by law or reasonably necessary to protect rights, safety, security, or the integrity of the Service.
 
@@ -86,14 +86,14 @@ We retain information only for as long as reasonably necessary for the purposes 
 
 - account, synced project, and measurement data: while your account is active, then deleted or de-identified within 30 days after we verify and begin an account-deletion request, except as described below;
 - service backups: removed through the normal backup cycle, ordinarily within 90 days after deletion from active systems;
-- physical-order, payment, tax, and accounting records: generally seven years after the transaction, or longer if law requires;
+- digital-purchase, subscription, physical-order, payment, tax, and accounting records: generally seven years after the transaction or end of the subscription, or longer if law requires;
 - support and security records: generally up to 24 months, unless a longer period is needed for an active dispute, fraud investigation, security incident, or legal hold;
 - consent and policy-acceptance records: while the account is active and as needed to demonstrate compliance; and
 - AI usage and entitlement records: as needed to provide, meter, secure, and audit the feature. AI inputs may also be processed or retained by the AI provider under the applicable service configuration and legal requirements.
 
 Aggregated or de-identified datasets, models, benchmarks, know-how, product improvements, and other results that are not reasonably linkable to you may be retained indefinitely. Deleting an account does not require MeierWerks to withdraw a product, model, dataset, analysis, or other non-identifying result already created in accordance with the Terms and this Policy.
 
-Deleting the app does not delete cloud data. Use Settings > Account > Delete account to initiate deletion. We may retain limited information when required for taxes, payment disputes, fraud prevention, security, legal claims, or another legal obligation. Where feasible, retained information is isolated from ordinary product use.
+Uninstalling the app removes the installed program but does not by itself delete cloud data, cancel billing, end every account session, or remove the local SDS data folder at %LOCALAPPDATA%\MeierWerks\MW Speaker Design. Before removing SDS from a shared or transferred computer, use Account menu > Log out to end this PC session, or use Settings > Account > Log out of all devices when retiring every session. To remove local data as well, first back up any projects you want to keep, close SDS, use Windows Settings > Apps > Installed apps > SDS > Uninstall, and then delete that folder. Use Settings > Account > Delete account to initiate deletion of cloud account data. We may retain limited information when required for taxes, payment disputes, fraud prevention, security, legal claims, or another legal obligation. Where feasible, retained information is isolated from ordinary product use.
 
 6. YOUR CHOICES AND RIGHTS
 
@@ -112,7 +112,7 @@ Depending on where you live, you may have rights to:
 - appeal a denied request where local law provides that right; and
 - complain to your local privacy or data-protection authority.
 
-California and other U.S. state residents may also have rights to know, correct, delete, and obtain a copy of personal information and to opt out of sale, sharing, targeted advertising, or qualifying profiling. We do not sell personal information or share it for cross-context behavioral advertising. We will not discriminate against you for exercising a privacy right.
+California and other U.S. state residents may also have rights to know, correct, delete, and obtain a copy of personal information and to opt out of sale, sharing, targeted advertising, or qualifying profiling. Within the SDS Windows application, we do not sell personal information or share it for cross-context behavioral advertising. On our public website, optional marketing pixels may constitute "sharing" under certain laws only after consent; the opt-out and consent controls described in Website Data below apply. We will not discriminate against you for exercising a privacy right.
 
 Submit a request in the app or email privacy@meierwerks.com. We may verify your identity and authority before completing a request. Authorized agents may submit requests where local law permits. We respond within the period required by applicable law.
 
@@ -120,7 +120,9 @@ Submit a request in the app or email privacy@meierwerks.com. We may verify your 
 
 You may initiate deletion from Settings on Windows. Deletion covers the account and associated personal information that we are not legally required to retain. If manual review is required, we will keep you informed and aim to complete verified requests within 30 days.
 
-Deleting your SDS account does not automatically cancel a subscription billed through a separate merchant account. Manage or cancel that billing through the subscription-management process identified by the purchase receipt or merchant account. Account deletion remains effective even if a separate distribution or payment authorization must be removed directly through that provider.
+Deleting your SDS account does not automatically cancel a subscription. On Windows, manage or cancel Stripe billing through the subscription-management process identified inside SDS or in the purchase receipt. While a Stripe subscription is still set to renew, account deletion is held until you cancel it. Once it is canceled, deleting the account ends any remaining paid access without a refund. A subscription billed through another merchant account continues until you cancel it through that merchant.
+
+Signing out, uninstalling the program, removing local data, deleting the cloud account, and canceling billing are separate actions. Account menu > Log out ends this PC session; uninstalling alone does not guarantee that every server-side session has ended. Settings > Account lets you review the active-device list and use Log out of all devices when you need to retire every account session.
 
 8. CHILDREN
 
@@ -152,7 +154,7 @@ Privacy: privacy@meierwerks.com
 Support: support@meierwerks.com
 Website: https://meierwerks.com
 
-14. THE MW ACOUSTICS WEBSITE, COOKIES, AND ANALYTICS
+14. WEBSITE DATA, COOKIES, AND ANALYTICS
 
 This section covers the website at https://mwacoustic.com (the "Site").
 

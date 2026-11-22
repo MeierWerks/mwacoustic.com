@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble mwacoustic.com from Diane Meier's 'MW Acoustics Website' doc (Sep 10 2026) + Brand Guide WE02. No new copy — see COPY-SOURCES.md."""
-import html, pathlib, re, hashlib
+import html, pathlib, re, hashlib, urllib.error, urllib.parse, urllib.request
 ROOT=pathlib.Path(__file__).parent; SITE=ROOT/"site"; E=html.escape
 NAV=[("Home","index.html"),("About","about.html"),("Products","products.html"),("Software","software.html"),("Press","press.html"),("Contact","contact.html")]
 LINES=[  # Bennett, "Speaker Hardware products" email 2026-09-10; only Neodymium is live
@@ -143,16 +143,101 @@ SDS_QUOTE=("Quite frankly, it’s like nothing you’ve ever seen before.","Jay 
 SDS_TAG="The Power of an Engineering Studio in the Palm of Your Hand"  # Diane, updated copy 2026-09-15
 SDS_H2="The world of DIY sound just took a major leap forward"
 APPSTORE="https://apps.apple.com/us/app/sds-speaker-design-suite/id6788087317"   # Bennett, chat, 2026-09-14
-WINDOWS_DOWNLOAD=""  # Fail closed until the hosted ARM64 .appinstaller feed and full-parity receipt pass.
 WINDOWS_VERSION="1.1.4.0"
-WINDOWS_DISCLOSURE=""  # Set only after the full-parity release and final legal copy are approved.
+WINDOWS_X64_DOWNLOAD=""   # Immutable, final-SHA Azure blob URL only.
+WINDOWS_ARM64_DOWNLOAD="" # Immutable, final-SHA Azure blob URL only.
+WINDOWS_X64_SHA256=""     # Full 64-character lowercase package digest.
+WINDOWS_ARM64_SHA256=""   # Full 64-character lowercase package digest.
+WINDOWS_BLOB_ORIGIN="https://meierwerkssdsdownloads.blob.core.windows.net"
+WINDOWS_DOWNLOAD_TIMEOUT_SECONDS=120
+WINDOWS_DOWNLOAD_CHUNK_BYTES=8*1024*1024
+
+def windows_asset_shape_valid(url, digest, architecture):
+    if architecture not in ("x64", "arm64"): return False
+    if not re.fullmatch(r"[0-9a-f]{64}", digest): return False
+    parsed=urllib.parse.urlsplit(url)
+    origin=urllib.parse.urlsplit(WINDOWS_BLOB_ORIGIN)
+    if (parsed.scheme, parsed.netloc, parsed.query, parsed.fragment) != (origin.scheme, origin.netloc, "", ""): return False
+    # Match the immutable filename emitted by Sign-SDSDirectRelease.ps1.
+    expected=f"/windows/SDS-{WINDOWS_VERSION}-{architecture}-{digest}.msix"
+    return parsed.path == expected
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def verify_remote_windows_asset(url, digest, architecture):
+    """Read the public Azure blob itself and fail unless its immutable-name digest matches its bytes."""
+    request=urllib.request.Request(url, headers={
+        "Accept-Encoding":"identity",
+        "User-Agent":"mwacoustic-release-verifier/1",
+    })
+    try:
+        with urllib.request.build_opener(_NoRedirect()).open(
+                request, timeout=WINDOWS_DOWNLOAD_TIMEOUT_SECONDS) as response:
+            if getattr(response, "status", None) != 200:
+                raise RuntimeError(f"HTTP {getattr(response, 'status', 'unknown')}")
+            if response.geturl() != url:
+                raise RuntimeError("redirected away from the pinned Azure blob URL")
+            encoding_values=response.headers.get_all("Content-Encoding") or []
+            if len(encoding_values) > 1:
+                raise RuntimeError("ambiguous Content-Encoding headers")
+            if encoding_values and encoding_values[0].strip().lower() != "identity":
+                raise RuntimeError(f"unexpected Content-Encoding {encoding_values[0]!r}")
+            if response.headers.get_all("Transfer-Encoding"):
+                raise RuntimeError("unexpected Transfer-Encoding header")
+            if response.headers.get_all("Content-Range"):
+                raise RuntimeError("unexpected Content-Range header")
+            length_values=response.headers.get_all("Content-Length") or []
+            if len(length_values) != 1:
+                raise RuntimeError("missing or ambiguous Content-Length")
+            expected_length_raw=length_values[0]
+            expected_length_raw=expected_length_raw.strip()
+            if not re.fullmatch(r"[1-9][0-9]*", expected_length_raw):
+                raise RuntimeError(f"invalid Content-Length {expected_length_raw!r}")
+            expected_length=int(expected_length_raw)
+            package_hash=hashlib.sha256(); byte_count=0; prefix=b""
+            while True:
+                chunk=response.read(WINDOWS_DOWNLOAD_CHUNK_BYTES)
+                if not chunk: break
+                if len(prefix) < 4: prefix=(prefix+chunk)[:4]
+                package_hash.update(chunk); byte_count+=len(chunk)
+    except (OSError, ValueError, urllib.error.URLError) as exc:
+        raise RuntimeError(f"could not verify public {architecture} package: {exc}") from exc
+    if prefix != b"PK\x03\x04":
+        raise RuntimeError(f"public {architecture} asset is not an MSIX/ZIP payload")
+    if byte_count != expected_length:
+        raise RuntimeError(f"public {architecture} package length changed while reading")
+    actual_digest=package_hash.hexdigest()
+    if actual_digest != digest:
+        raise RuntimeError(
+            f"public {architecture} package SHA-256 mismatch: expected {digest}, got {actual_digest}")
+    print(f"verified public Windows {architecture} package: {byte_count} bytes, SHA-256 {actual_digest}")
+
+_windows_release_inputs=(WINDOWS_X64_DOWNLOAD, WINDOWS_ARM64_DOWNLOAD,
+                         WINDOWS_X64_SHA256, WINDOWS_ARM64_SHA256)
+if any(_windows_release_inputs) and not all(_windows_release_inputs):
+    raise RuntimeError("Windows release configuration is partial; supply both URLs and both SHA-256 values or leave all four blank")
+WINDOWS_RELEASE_READY=False
+if all(_windows_release_inputs):
+    if not windows_asset_shape_valid(WINDOWS_X64_DOWNLOAD, WINDOWS_X64_SHA256, "x64"):
+        raise RuntimeError("Windows x64 release URL/SHA configuration is not immutable and valid")
+    if not windows_asset_shape_valid(WINDOWS_ARM64_DOWNLOAD, WINDOWS_ARM64_SHA256, "arm64"):
+        raise RuntimeError("Windows ARM64 release URL/SHA configuration is not immutable and valid")
+    if WINDOWS_X64_DOWNLOAD == WINDOWS_ARM64_DOWNLOAD:
+        raise RuntimeError("Windows x64 and ARM64 release URLs must be distinct")
+    verify_remote_windows_asset(WINDOWS_X64_DOWNLOAD, WINDOWS_X64_SHA256, "x64")
+    verify_remote_windows_asset(WINDOWS_ARM64_DOWNLOAD, WINDOWS_ARM64_SHA256, "arm64")
+    WINDOWS_RELEASE_READY=True
+WINDOWS_DOWNLOAD="/download/windows" if WINDOWS_RELEASE_READY else ""
+WINDOWS_DISCLOSURE="Windows 11 · x64 and ARM64" if WINDOWS_RELEASE_READY else ""
 SDS_PLATFORM="SDS is a desktop application for Mac and Windows. A companion iOS app is available with limited capability; for full functionality, use the desktop version."
 
 def download_badges():
     apple='''<a class="store-badge apple" href="%s" rel="noopener" data-download-platform="apple" aria-label="Download SDS on the Apple App Store"><span class="store-mark apple-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download on the</span><span class="store-title">App Store</span></span></a>''' % APPSTORE
     copy='''<span class="store-mark windows-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download for</span><span class="store-title">Windows</span></span>'''
     if WINDOWS_DOWNLOAD:
-        windows='<a class="store-badge windows" href="%s" rel="noopener" data-download-platform="windows" aria-label="Download SDS for Windows ARM64, version %s">%s</a>' % (E(WINDOWS_DOWNLOAD), E(WINDOWS_VERSION), copy)
+        windows='<a class="store-badge windows" href="%s" data-download-platform="windows" aria-label="Download SDS for Windows x64 or ARM64, version %s">%s</a>' % (E(WINDOWS_DOWNLOAD), E(WINDOWS_VERSION), copy)
     else:
         windows='<span class="store-badge windows is-pending" aria-disabled="true" title="Windows download is being prepared">%s</span>' % copy
     disclosure=('<p class="windows-release-note">%s</p>' % E(WINDOWS_DISCLOSURE)) if WINDOWS_DOWNLOAD and WINDOWS_DISCLOSURE else ''
@@ -237,7 +322,7 @@ COMPARE=[("Crossover design from measured FRD / ZMA",[1,1,0,0,0]),
  ("One live document from driver to cut file",[1,0,0,0,0])]
 CMP_LEGEND="● included · ◐ partial or build-it-yourself · – not offered"
 COMPAT=[("Mac","Apple silicon Mac (M1 or later) running macOS 14 Sonoma or later. SDS is a desktop application; the physics, optimizers, Workshop and rendering live here."),
- ("Windows","Windows 11 on an ARM64 computer for this release. An x64 release will follow."),
+ ("Windows","Windows 11 24H2 (build 26100 or later) on an x64 or ARM64 computer, with the current supported Microsoft Edge WebView2 Runtime and the Microsoft Visual C++ 2015–2022 Redistributable matching the downloaded package architecture."),
  ("iPhone and iPad","A companion app for iOS 17 or later: measurement capture with microphone calibration, AirPlay output routing, Resources, Add-ons, orders and cart. Limited capability by design; for full functionality use the desktop version."),
  ("Microphones","Any calibrated USB measurement microphone; UMIK, ECM8000 and EMM-6 are recognised automatically. Phone-mic calibration profiles are supported."),
  ("Input","3Dconnexion SpaceMouse for six-axis viewport navigation, alongside the mouse and trackpad."),
@@ -318,15 +403,55 @@ windows_privacy=legal_page("docs/copy/windows-privacy.txt")
 windows_terms=legal_page("docs/copy/windows-terms.txt")
 support=f'<section><div class="wrap legal">{(ROOT/"docs/copy/support-body.html").read_text()}</div></section>'
 
+def windows_download_page():
+    def choice(name, url, digest):
+        return (f'<article class="spec windows-download-choice"><h2>{E(name)}</h2>'
+                f'<div class="buttons"><a href="{E(url)}" rel="noopener" data-download-platform="windows-{E(name.lower())}">Download {E(name)} package</a></div>'
+                f'<p class="fine"><strong>SHA-256</strong><code class="windows-package-hash">{E(digest)}</code></p></article>')
+    choices=choice("x64", WINDOWS_X64_DOWNLOAD, WINDOWS_X64_SHA256)+choice("ARM64", WINDOWS_ARM64_DOWNLOAD, WINDOWS_ARM64_SHA256)
+    return (f'<section><div class="wrap legal"><p class="eyebrow">SDS for Windows</p>'
+            f'<h1 style="font-size:clamp(40px,5.5vw,76px)">Download SDS for Windows</h1>'
+            f'<p class="lead">Version {E(WINDOWS_VERSION)} · Windows 11 24H2 (build 26100 or later)</p>'
+            '<p>Choose the package that matches <span class="path">Settings ▸ System ▸ About ▸ System type</span>.</p>'
+            '<p>SDS requires the current supported Microsoft Edge WebView2 Runtime and the Microsoft Visual C++ '
+            '2015–2022 Redistributable matching the downloaded package architecture. Keep Windows Update current and use only Microsoft official installers if '
+            'Windows reports a missing or damaged runtime.</p>'
+            f'<div class="specs windows-download-grid">{choices}</div>'
+            '<h2>Verify and install</h2>'
+            '<p>Before opening the package, compare its SHA-256 with the value above. In PowerShell, run '
+            '<code class="command">Get-FileHash .\\SDS-package-name.msix -Algorithm SHA256</code>.</p>'
+            '<p>Open the downloaded MSIX package and follow the Windows installation prompts. The verified publisher '
+            'must read <strong>MeierWerks Inc.</strong></p>'
+            '<p>This is a direct MeierWerks release, not a Microsoft Store package. SDS checks authenticated update '
+            'metadata and offers newer packages from the same official signed channel.</p>'
+            '<p>A newly signed release may initially trigger a Microsoft Defender SmartScreen reputation warning. '
+            'Use <strong>More info</strong> only to inspect the publisher. Continue only when the publisher is '
+            '<strong>MeierWerks Inc.</strong> and the SHA-256 matches this page. Stop if Windows shows an unknown or '
+            'different publisher, the hash differs, or the signature is invalid; do not disable SmartScreen.</p>'
+            '<p class="meta"><a href="/terms/windows">Windows Terms of Use</a> &nbsp;·&nbsp; '
+            '<a href="/privacy/windows">Windows Privacy Policy</a> &nbsp;·&nbsp; <a href="/support">SDS Support</a></p>'
+            '</div></section>')
+
 
 # Per-page description + structured data. Descriptions are approved copy reused verbatim (invariant 1).
+SDS_DOWNLOAD_URLS=[APPSTORE]
+SDS_INSTALL_URLS=[APPSTORE]
+SDS_OPERATING_SYSTEMS=["macOS 14 Sonoma or later (Apple silicon)", "iOS 17 or later (companion)"]
+SDS_OFFERS=[{"@type":"Offer","name":"SDS on the Apple App Store","price":"0","priceCurrency":"USD",
+             "availability":"https://schema.org/InStock","url":APPSTORE}]
+if WINDOWS_RELEASE_READY:
+    SDS_DOWNLOAD_URLS.extend([WINDOWS_X64_DOWNLOAD, WINDOWS_ARM64_DOWNLOAD])
+    SDS_INSTALL_URLS.extend([WINDOWS_X64_DOWNLOAD, WINDOWS_ARM64_DOWNLOAD])
+    SDS_OPERATING_SYSTEMS.append("Windows 11 (x64 or ARM64)")
+    SDS_OFFERS.append({"@type":"Offer","name":"SDS for Windows","price":"0","priceCurrency":"USD",
+                       "availability":"https://schema.org/InStock","url":f"{SITE_URL}/download/windows"})
 SDS_LD={"@context":"https://schema.org","@type":"SoftwareApplication","name":"SDS / Speaker Design Suite",
  "alternateName":"Speaker Design Suite","applicationCategory":"DesignApplication","applicationSubCategory":"Loudspeaker design",
- "operatingSystem":"macOS 14 Sonoma or later (Apple silicon); Windows 11 (ARM64); iOS 17 or later (companion)",
- "description":SDS_P,"url":f"{SITE_URL}/software","downloadUrl":APPSTORE,"installUrl":APPSTORE,
+ "operatingSystem":"; ".join(SDS_OPERATING_SYSTEMS),
+ "description":SDS_P,"url":f"{SITE_URL}/software","downloadUrl":SDS_DOWNLOAD_URLS,"installUrl":SDS_INSTALL_URLS,
  "softwareHelp":f"{SITE_URL}/support","image":f"{SITE_URL}/assets/img/sds/workspaces/crossover-card.jpg",
  "publisher":{"@type":"Organization","name":"MW Acoustics","url":SITE_URL},
- "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":APPSTORE},
+ "offers":SDS_OFFERS,
  "featureList":[n for n,_ in PROCESS]}
 NEO_LD={"@context":"https://schema.org","@type":"Product","name":"Neo One","brand":{"@type":"Brand","name":"MW Acoustics"},
  "description":NEO_P[0],"image":f"{SITE_URL}/assets/img/hero-neo1-card.jpg","url":f"{SITE_URL}/products#neodymium",
@@ -344,6 +469,14 @@ pages={  # fn: (title, body, nav-current, description, extra JSON-LD, og image, 
  "terms.html":("Terms of Use — MW Acoustics",terms,None,ABOUT_H+".",[],None,"website"),
  "terms/windows.html":("Windows Terms of Use — MW Acoustics",windows_terms,None,ABOUT_H+".",[],None,"website"),
  "support.html":("SDS Support — MW Acoustics",support,None,SDS_PLATFORM,[],None,"website")}
+if WINDOWS_RELEASE_READY:
+    pages["download/windows.html"]=("Download SDS for Windows — MW Acoustics",windows_download_page(),None,
+                                    "Download SDS for Windows 11 on x64 or ARM64.",[],None,"website")
+else:
+    stale_windows_page=SITE/"download/windows.html"
+    if stale_windows_page.exists():
+        stale_windows_page.unlink()
+        print("removed stale download/windows.html")
 def root_absolute_assets(html):
     """Make shared shell assets root-relative for pages below the site root."""
     return re.sub(r'(href|src)="(assets/|favicon|icon-192|apple-touch-icon)', r'\1="/\2', html)
