@@ -102,3 +102,10 @@
 - Rebuilt the site and verified the pinned Terms and Privacy, upstream SDS images, and Apple download link.
 - Offline checks rejected partial inputs, wrong names, and mismatched bytes. Both valid fixture hashes generated the chooser, and clearing the inputs removed it.
 - The download is disabled. The website can be activated after both native installers pass verification and their canonical hosted URLs and hashes are available.
+
+## 2026-12-04 — Windows 1.1.4.0 website release
+- Pinned the separate x64 and ARM64 packages to their immutable Azure URLs and signed SHA-256 values.
+- Downloaded and hashed both public packages successfully before generating the chooser.
+- Published the SDS page, Windows chooser, and Windows Terms and Privacy on GitHub Pages at `5c86fb0`.
+- Verified the live site serves the two matching download links and still links to the Mac App Store.
+- The SDS page is https://mwacoustic.com/software and the Windows chooser is https://mwacoustic.com/download/windows.
