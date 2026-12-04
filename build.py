@@ -233,15 +233,14 @@ WINDOWS_DOWNLOAD="/download/windows" if WINDOWS_RELEASE_READY else ""
 WINDOWS_DISCLOSURE="Windows 11 · x64 and ARM64" if WINDOWS_RELEASE_READY else ""
 SDS_PLATFORM="SDS is a desktop application for Mac and Windows. A companion iOS app is available with limited capability; for full functionality, use the desktop version."
 
-def download_badges():
+def download_badges(*, include_windows=False):
     apple='''<a class="store-badge apple" href="%s" rel="noopener" data-download-platform="apple" aria-label="Download SDS on the Apple App Store"><span class="store-mark apple-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download on the</span><span class="store-title">App Store</span></span></a>''' % APPSTORE
+    if not include_windows or not WINDOWS_RELEASE_READY:
+        return '<div class="download-stack" role="group" aria-label="Download SDS">%s</div>' % apple
     copy='''<span class="store-mark windows-mark" aria-hidden="true"></span><span class="store-copy"><span class="store-kicker">Download for</span><span class="store-title">Windows</span></span>'''
-    if WINDOWS_DOWNLOAD:
-        windows='<a class="store-badge windows" href="%s" data-download-platform="windows" aria-label="Download SDS for Windows x64 or ARM64, version %s">%s</a>' % (E(WINDOWS_DOWNLOAD), E(WINDOWS_VERSION), copy)
-    else:
-        windows='<span class="store-badge windows is-pending" aria-disabled="true" title="Windows download is being prepared">%s</span>' % copy
-    disclosure=('<p class="windows-release-note">%s</p>' % E(WINDOWS_DISCLOSURE)) if WINDOWS_DOWNLOAD and WINDOWS_DISCLOSURE else ''
-    legal=('<p class="windows-legal-links"><a href="/terms/windows">Windows Terms of Use</a><span aria-hidden="true">·</span><a href="/privacy/windows">Windows Privacy Policy</a></p>') if WINDOWS_DOWNLOAD else ''
+    windows='<a class="store-badge windows" href="%s" data-download-platform="windows" aria-label="Choose a Windows download for SDS">%s</a>' % (E(WINDOWS_DOWNLOAD), copy)
+    disclosure='<p class="windows-release-note">%s</p>' % E(WINDOWS_DISCLOSURE)
+    legal='<p class="windows-legal-links"><a href="/terms/windows">Windows Terms of Use</a><span aria-hidden="true">·</span><a href="/privacy/windows">Windows Privacy Policy</a></p>'
     return '<div class="download-stack" role="group" aria-label="Download SDS">%s%s%s%s</div>' % (apple, windows, disclosure, legal)
 
 def about_block(): return f'<h2>{E(ABOUT_H)}</h2><hr class="rule" style="margin-bottom:22px">' + "".join(f'<p class="lead">{E(p)}</p>' for p in ABOUT_P)
@@ -331,9 +330,9 @@ COMPAT=[("Mac","Apple silicon Mac (M1 or later) running macOS 14 Sonoma or later
  ("Parts","Parts Express is the fulfilment partner: the bill of materials hands off to a live cart with current price and stock.")]
 
 software=f'''
-<section class="sds-hero"><img class="bg" src="assets/img/sds/sds-workshop-render-v3.webp" alt="SDS Workshop render" style="object-position:center 8%"><div class="over"><img src="assets/logos/sds-mark.svg" alt="SDS"><p class="eyebrow" style="color:var(--gold)">SDS : Speaker Design Suite</p><h1>{E(SDS_H1)}</h1><div class="buttons">{download_badges()}</div></div></section>
+<section class="sds-hero"><img class="bg" src="assets/img/sds/sds-workshop-render-v3.webp" alt="SDS Workshop render" style="object-position:center 8%"><div class="over"><img src="assets/logos/sds-mark.svg" alt="SDS"><p class="eyebrow" style="color:var(--gold)">SDS : Speaker Design Suite</p><h1>{E(SDS_H1)}</h1><div class="buttons">{download_badges(include_windows=True)}</div></div></section>
 <section><div class="wrap split"><div><p class="lead">{E(SDS_P)}</p><blockquote class="pull"><p>“{E(SDS_QUOTE[0])}”</p><cite>{E(SDS_QUOTE[1])}</cite></blockquote><p class="tagline">{E(SDS_TAG)}</p><h2 style="margin-top:22px">{E(SDS_H2)}</h2>
-<div class="buttons">{download_badges()}<a href="#process">Process</a><a href="#specs">Specs</a><a href="#compatibility">Compatibility</a></div>
+<div class="buttons">{download_badges(include_windows=True)}<a href="#process">Process</a><a href="#specs">Specs</a><a href="#compatibility">Compatibility</a></div>
 <p class="platform-note">{E(SDS_PLATFORM)}</p>
 <p class="poweredby" style="--pb:20px;margin-top:26px"><img class="pb-text" src="assets/logos/powered-by-black.svg" alt="Powered by"><img class="pb-logo" src="assets/logos/wrks-color.svg" alt="WRKS"></p></div>
 <div class="laptop" aria-label="SDS workspaces cycling on a MacBook"><p class="laptop-caption" aria-live="polite">Pick a driver from the catalog, or load your own measurements</p><div class="lid" title="Click for the next workspace"><div class="screen"><img data-caption="Pick a driver from the catalog, or load your own measurements" src="assets/img/sds/workspaces/drivers.jpg" alt="SDS Drivers workspace"><img data-caption="Design the crossover and read the response as you work" src="assets/img/sds/workspaces/crossover.webp" alt="SDS Crossover workspace" loading="lazy"><img data-caption="Dial the enclosure while loading, excursion and port velocity update live" src="assets/img/sds/workspaces/enclosure.jpg" alt="SDS Enclosure workspace" loading="lazy"><img data-caption="Build the cabinet: materials, finishes, bracing, cut files and a price" src="assets/img/sds/workspaces/workshop-v2.webp" alt="SDS Workshop workspace" loading="lazy"><img data-caption="Create beautiful renders with our custom rendering engine" src="assets/img/sds/workspaces/workshop-scene.webp" alt="SDS Workshop scene render workspace" loading="lazy"><img data-caption="Simulate the whole system with the FEM / BEM cockpit" src="assets/img/sds/workspaces/simulate.jpg" alt="SDS Simulate workspace" loading="lazy"><img data-caption="Measure the real speaker and compare it against the design" src="assets/img/sds/workspaces/measure.jpg" alt="SDS Measure workspace" loading="lazy"><img data-caption="Set up the room and see the first reflections before you build" src="assets/img/sds/workspaces/measure-room.webp" alt="SDS Measure room setup workspace" loading="lazy"></div></div><div class="base"><span></span></div></div></div></section>
@@ -361,7 +360,7 @@ var t;track.addEventListener('scroll',function(){{clearTimeout(t);t=setTimeout(s
 <p class="fine" style="color:var(--silver);margin-top:10px">{E(CMP_LEGEND)}</p></div></section>
 <section id="compatibility"><div class="wrap"><p class="eyebrow">Compatibility</p><h2>Built for Mac and Windows</h2><hr class="rule" style="margin-bottom:26px">
 <dl class="compat">{"".join(f'<div><dt>{E(n)}</dt><dd>{E(t)}</dd></div>' for n,t in COMPAT)}</dl>
-<div class="buttons" style="margin-top:28px">{download_badges()}</div></div></section>
+<div class="buttons" style="margin-top:28px">{download_badges(include_windows=True)}</div></div></section>
 <section class="band-black tight" id="inquire"><div class="wrap split"><div><p class="eyebrow" style="color:var(--gold)">Learn more</p><h2 style="color:var(--warm-white)">Inquire</h2></div>
 <form action="mailto:info@meierwerks.com?subject=SDS%20inquiry" method="post" enctype="text/plain">
 <label style="color:var(--silver)">Name<input id="sds-name" name="name" type="text" autocomplete="name" required></label>
@@ -413,11 +412,11 @@ def windows_download_page():
             f'<h1 style="font-size:clamp(40px,5.5vw,76px)">Download SDS for Windows</h1>'
             f'<p class="lead">Version {E(WINDOWS_VERSION)} · Windows 11 24H2 (build 26100 or later)</p>'
             '<p>Choose the package that matches <span class="path">Settings ▸ System ▸ About ▸ System type</span>.</p>'
+            f'<div class="specs windows-download-grid" role="group" aria-label="Windows downloads by architecture">{choices}</div>'
+            '<h2>Verify and install</h2>'
             '<p>SDS requires the current supported Microsoft Edge WebView2 Runtime and the Microsoft Visual C++ '
             '2015–2022 Redistributable matching the downloaded package architecture. Keep Windows Update current and use only Microsoft official installers if '
             'Windows reports a missing or damaged runtime.</p>'
-            f'<div class="specs windows-download-grid">{choices}</div>'
-            '<h2>Verify and install</h2>'
             '<p>Before opening the package, compare its SHA-256 with the value above. In PowerShell, run '
             '<code class="command">Get-FileHash .\\SDS-package-name.msix -Algorithm SHA256</code>.</p>'
             '<p>Open the downloaded MSIX package and follow the Windows installation prompts. The verified publisher '

@@ -240,6 +240,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .windows-download-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .windows-download-choice{background:#fff;border-color:rgba(18,18,17,.22);color:var(--black)}
 .windows-download-choice h2,.windows-download-choice p,.windows-download-choice .fine{color:var(--black);opacity:1}
+.windows-download-choice a:focus-visible{outline:3px solid var(--cinnabar);outline-offset:3px}
 .windows-package-hash{display:block;margin-top:8px;padding:10px;border-radius:6px;background:rgba(18,18,17,.07);color:var(--black);font-size:13px;line-height:1.45;overflow-wrap:anywhere;user-select:all}
 .command{display:inline-block;padding:.1em .35em;border-radius:4px;background:rgba(18,18,17,.07);color:var(--black);overflow-wrap:anywhere}
 .tablewrap{overflow-x:auto;margin-top:18px}
