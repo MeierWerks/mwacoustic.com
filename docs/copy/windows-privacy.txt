@@ -1,7 +1,7 @@
 SDS Privacy Policy
 
 Effective: November 13, 2026
-Last updated: November 13, 2026
+Last updated: December 7, 2026
 
 This Privacy Policy explains how MeierWerks Inc. ("MeierWerks," "we," "us," or "our") collects, uses, discloses, retains, and protects personal information when you use SDS (Speaker Design Suite) for Windows, its account and sync services, MW-Assist, digital purchases and subscriptions, and physical-hardware checkout (collectively, the "Service").
 
@@ -31,7 +31,7 @@ Physical-order information. Stripe processes payment for shipped physical hardwa
 
 Support and communications. We collect information you send when you contact us, submit a privacy request, or report a problem. Support diagnostics may include app and operating-system versions, device type, selected workspace, sync state, and redacted error information. The support flow is designed to exclude credentials, API keys, authentication tokens, full project contents, and account identifiers from diagnostics.
 
-Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class and the name Windows reports for the device when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, it is linked to your account only while a lease exists, and it is not used for tracking. You can see active devices in Settings > Account. Account menu > Log out ends this PC session; Settings > Account > Log out of all devices ends every account session.
+Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class and the name Windows reports for the device when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, and it is not used for tracking. It is linked to your account. We keep it with your device-session history and record it on the designs, measurements and other items you sync, so that your devices can tell which of them made a change. It is deleted with your account. You can see active devices in Settings > Account. Account menu > Log out ends this PC session; Settings > Account > Log out of all devices ends every account session.
 
 Security and service information. Our providers and systems may process IP address, device and operating-system information, app version, sign-in and session events, request timestamps, service logs, crash or error information, fraud signals, and security events needed to operate and protect the Service.
 
@@ -71,7 +71,10 @@ We disclose information only as reasonably necessary to:
 - Supabase, for authentication, database, storage, Edge Functions, and account sync;
 - authorized Windows distribution channels, for app distribution and updates;
 - Apple, if you choose Sign in with Apple through the Windows OAuth sign-in flow;
-- Google, if you choose Google sign-in;
+- Google, if you choose Google sign-in, to check and correct shipping addresses for physical orders, and to host the MW-Assist gateway;
+- Cloudflare, to deliver catalog and product-image downloads;
+- Microsoft, to deliver SDS for Windows updates and to provide the WebView2 browser component SDS for Windows runs on;
+- our e-mail delivery providers, to send order, account and support messages;
 - Anthropic, when you choose MW-Assist or an AI-assisted feature;
 - Stripe, for digital and physical payment processing, subscriptions, billing management, transaction verification, tax, fraud controls, receipts, refunds, reversals, and disputes;
 - component suppliers, carriers, and fulfillment providers, including Parts Express where applicable, for availability, purchasing, shipment, tracking, cancellation requests and decisions, returns, and order support;

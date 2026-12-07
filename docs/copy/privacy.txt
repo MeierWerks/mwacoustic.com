@@ -1,9 +1,9 @@
 SDS Privacy Policy
 
 Effective: September 16, 2026
-Last updated: September 29, 2026
+Last updated: December 7, 2026
 
-This Privacy Policy explains how MeierWerks Inc. ("MeierWerks," "we," "us," or "our") collects, uses, discloses, retains, and protects personal information when you use SDS (Speaker Design Suite) for macOS or iOS, its account and sync services, MW-Assist, and physical-hardware checkout (collectively, the "Service").
+This Privacy Policy explains how MeierWerks Inc. ("MeierWerks," "we," "us," or "our") collects, uses, discloses, retains, and protects personal information when you use SDS (Speaker Design Suite) for macOS or iOS, its account and sync services, MW-Assist, and physical-hardware checkout (collectively, the "Service"). SDS for Windows has its own notice at https://mwacoustic.com/privacy/windows. One SDS account works on all platforms; where you bought a subscription decides who bills you (Apple for the App Store, Stripe for Windows).
 
 1. WHO WE ARE
 
@@ -31,7 +31,9 @@ Physical-order information. Stripe processes payment for shipped physical hardwa
 
 Support and communications. We collect information you send when you contact us, submit a privacy request, or report a problem. Support diagnostics may include app and operating-system versions, device type, selected workspace, sync state, and redacted error information. The support flow is designed to exclude credentials, API keys, authentication tokens, full project contents, and account identifiers from diagnostics.
 
-Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class (computer or phone) and the name your operating system reports for the device (for example, the computer name shown in your macOS settings) when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, it is linked to your account only while a lease exists, and it is not used for tracking. You can see your active devices and end their sessions from Settings ▸ Account.
+Sign-in problem reports. If signing in or creating an account fails, the app sends us the e-mail address you entered, the kind of failure and the error code, so that we can notice and fix sign-in outages. This happens before you are signed in. We do not send your password. We keep a shortened one-way hash of the network address with the report to limit abuse, and we keep these reports for up to 24 months.
+
+Device and installation information. To enforce the per-account device limit, the app creates a random installation identifier on first launch, stores it on your device, and sends it to our server with your device class (computer or phone) and the name your operating system reports for the device (for example, the computer name shown in your macOS settings) when it registers or renews an account device lease. This identifier is app-private: it is not a hardware serial number or advertising identifier, and it is not used for tracking. It is linked to your account. We keep it with your device-session history and record it on the designs, measurements and other items you sync, so that your devices can tell which of them made a change. It is deleted with your account. You can see your active devices and end their sessions from Settings ▸ Account.
 
 Security and service information. Our providers and systems may process IP address, device and operating-system information, app version, sign-in and session events, request timestamps, service logs, crash or error information, fraud signals, and security events needed to operate and protect the Service.
 
@@ -70,7 +72,10 @@ We disclose information only as reasonably necessary to:
 
 - Supabase, for authentication, database, storage, Edge Functions, and account sync;
 - Apple, for App Store distribution, Sign in with Apple, StoreKit billing, and transaction verification;
-- Google, if you choose Google sign-in;
+- Google, if you choose Google sign-in, to check and correct shipping addresses for physical orders, and to host the MW-Assist gateway;
+- Cloudflare, to deliver catalog and product-image downloads;
+- Microsoft, to deliver SDS for Windows updates and to provide the WebView2 browser component SDS for Windows runs on;
+- our e-mail delivery providers, to send order, account and support messages;
 - Anthropic, when you choose MW-Assist or an AI-assisted feature;
 - Stripe, for physical-goods payment processing, tax, fraud controls, and receipts;
 - component suppliers, carriers, and fulfillment providers, including Parts Express where applicable, for availability, purchasing, shipment, returns, and order support;
