@@ -39,7 +39,7 @@
 #kit-form button:disabled{opacity:.65;cursor:default}
 #kit-form #mail-note{font-size:16px;line-height:1.45}
 #kit-form #mail-note:focus{outline:2px solid var(--green);outline-offset:4px}
-#kit-form [hidden]{display:none!important}
+#kit-form[hidden],#kit-form [hidden]{display:none!important}
 #kit-form .extra{display:flex;gap:10px;align-items:baseline;padding:12px 0;cursor:pointer}
 #kit-form .extra input{flex:none;margin:0}
 #kit-form .extra strong{margin-left:auto;white-space:nowrap}
@@ -118,8 +118,8 @@ main:has(#preorder) #contents{padding-block:0}
 <section id="preorder"><div class="wrap">
 <div class="intro"><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Configure your kit</h2>
 <p>Each kit builds two speakers. You assemble the flat-pack cabinets and apply the final finish. <a href="#contents">Review included parts and exclusions</a>.</p>
-<p><a href="/assets/edition-01-crossover.pdf">Compare Basic and Upgraded crossover specifications (PDF)</a>. Choose one crossover for all pairs in this request. We’ll confirm parts availability before payment.</p>
-<p>We’ll email you about availability and shipping. Payment is taken separately.</p></div>
+<p><a href="/assets/edition-01-crossover.pdf">Compare Basic and Upgraded crossover specifications (PDF)</a>. Choose one crossover for all pairs.</p>
+<p>US preorders are paid in full at Stripe Checkout. The 10PR300 woofer is on backorder. International delivery and unavailable components require a quote before payment.</p></div>
 <form method="post" id="kit-form" style="padding:26px;border:1px solid var(--taupe)">
 <div><div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
 <fieldset class="choices"><legend>Crossover components</legend>
@@ -144,14 +144,15 @@ main:has(#preorder) #contents{padding-block:0}
 <fieldset><legend>Contact details</legend>
 <label class="contact-field">Name<input required autocomplete="name" name="customer" maxlength="100"></label>
 <label class="contact-field">Email<input required type="email" name="email" autocomplete="email" maxlength="254"></label>
-<label class="contact-field">Delivery country<input required name="country" autocomplete="country-name" minlength="2" maxlength="80"></label>
-<label class="contact-field">Postal code (optional)<input name="postal" autocomplete="postal-code" maxlength="20"></label>
+<label class="contact-field">Delivery country<input required name="country" value="US" autocomplete="country-name" minlength="2" maxlength="80"></label>
+<label class="contact-field">Delivery ZIP or postal code<input name="postal" autocomplete="postal-code" maxlength="20"></label>
 <label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
 </fieldset>
+<p id="shipping-summary" role="status"></p>
 </div>
 <div class="confirmation">
 <div class="fine-print">
-<p id="kit-status" role="status">Shipping and taxes are extra. </p>
+<p id="kit-status">Shipping and taxes are extra. US rates use distance bands from Kent, CT. ZIP geography from <a href="https://www.geonames.org/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <p><strong>Estimated shipment within three months of payment.</strong> The lead time starts when you pay. US shipping includes insured delivery priced by destination plus $40 for packing per stereo pair. We quote international shipping individually. You’ll see shipping and applicable taxes before payment.</p>
 <div id="kit-safety">
 <strong>Assembly safety and assumption of risk</strong>
@@ -165,9 +166,9 @@ main:has(#preorder) #contents{padding-block:0}
 <p>For damaged, defective, missing or incorrect parts, contact us with your order number. We will arrange an appropriate remedy. Nothing in this policy limits your statutory rights, including any applicable withdrawal, cancellation, warranty or refund rights.</p></details></div>
 </div>
 <p><label><input name="safety" type="checkbox" required> I understand that the crossovers require assembly and soldering. I accept the <a href="#kit-safety">assembly risks and liability terms</a>.</label></p>
-<p><label><input name="agree" type="checkbox" required> I understand this request does not place an order. I agree to the <a href="#kit-terms">preorder terms and refund policy</a> and agree to receive emails about this kit.</label></p>
-<p>We store your details and selections to handle this request and estimate delivery. <a href="/privacy">Privacy policy</a></p>
-<button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit" disabled>Request preorder details</button>
+<p><label><input name="agree" type="checkbox" required> I agree to the <a href="#kit-terms">preorder terms and refund policy</a> and agree to receive emails about this kit.</label></p>
+<p>We store your details and selections to process your preorder or quote. <a href="/privacy">Privacy policy</a></p>
+<button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit" disabled>Checking availability…</button>
 <p id="mail-note" role="status" tabindex="-1"></p>
 <p>For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></div></form>
 <script>
@@ -183,14 +184,64 @@ if(resume.get('resume')==='1'){
   f.elements.finish.value=resume.get('veneer')==='1'?'veneer':'base'
   for(const option of ['boards','solder','iron'])f.elements[option].checked=resume.get(option)==='1'
   document.querySelector('#preorder h2').textContent='Review your selections'
-  document.getElementById('kit-status').textContent='Your request is already on file. Paid checkout is not open yet. No need to submit again. To change your request, contact info@meierwerks.com.'
-  for(const el of f.querySelectorAll('.contact-field, [name=safety], [name=agree],button[type=submit]'))el.closest('fieldset,p,button').hidden=true
 }
+const api=async body=>{
+ const response=await fetch('https://krmpfqluefhkiahphyiw.supabase.co/functions/v1/edition-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_R78YXzpvEKDwvpou4rbjIA_5SKKBBiV'},body:JSON.stringify(body),signal:AbortSignal.timeout(23000)})
+ return response.json()
+}
+const summary=document.getElementById('shipping-summary')
+let route='',shipping=0,generation=0,timer,last=''
+const pricing=()=>{
+ const fields=f.elements
+ return {action:'quote',postal:fields.postal.value.trim(),country:fields.country.value.trim(),pairs:Number(q.value),veneer:fields.finish.value==='veneer',boards:fields.boards.checked,solder:fields.solder.checked,iron:fields.iron.checked,crossover:fields.crossover.value}
+}
+function refresh(){
+ const d=pricing(),fingerprint=JSON.stringify(d)
+ if(complete||pending||last===fingerprint)return
+ last=fingerprint
+ const seq=++generation
+ clearTimeout(timer)
+ button.disabled=true;route='';shipping=0
+ summary.textContent='Checking delivery…'
+ button.textContent='Checking availability…'
+ timer=setTimeout(async()=>{
+ try{
+ const result=await api(d)
+ if(seq!==generation)return
+ if(!['ready','closed'].includes(result.state))throw Error()
+ const us=/^(us|usa|united states|united states of america|u\.s\.|u\.s\.a\.)$/i.test(d.country)
+ const limited=result.available<d.pairs
+ const quote=!us||!result.premium&&d.crossover==='upgraded'||result.state==='closed'
+ fieldsRequired(us&&!limited&&!quote)
+ if(limited||quote||!result.shipping&&/^\d{5}$/.test(d.postal)){
+ route=limited?'wait':'request'
+ button.textContent=limited?'Join waiting list':'Request a quote'
+ summary.textContent=(limited?'Insufficient pairs available. Join the waiting list for this selection.':'We’ll confirm availability and delivery by email.')+' No payment will be taken.'
+ }else{
+ route='pay'
+ button.textContent='Pay for preorder →'
+ shipping=result.shipping
+ summary.textContent=shipping?'Insured delivery and packing '+usd(shipping)+' · '+usd(shipping+subtotal())+' before tax. Use the same ZIP at Stripe Checkout. A different ZIP requires manual review.':'Enter your five-digit ZIP to see shipping and packing.'
+ }
+ button.disabled=false
+ }catch{if(seq===generation){summary.textContent='Could not check availability. Retry below.';button.textContent='Retry';button.disabled=false;last=''}}
+ },230)
+}
+function fieldsRequired(required){
+ const field=f.elements.postal
+ field.required=required
+ if(required)field.pattern='[0-9]{5}'
+ else field.removeAttribute('pattern')
+}
+const usd=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
+let merchandise=0
+const subtotal=()=>merchandise
 const update=()=>{
   const fields=f.elements
   const upgraded=fields.crossover.value==='upgraded'
   document.getElementById('kit-lead').hidden=!upgraded
   const cents=Number(q.value)*((fields.finish.value==='veneer'?290000:250000)+(upgraded?44924:0)+(fields.boards.checked?4500:0))+(fields.solder.checked?1502:0)+(fields.iron.checked?2033:0)
+  merchandise=cents;refresh()
   document.getElementById('kit-total').value=(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0})
   const us=['us','usa','united states','united states of america','u.s.','u.s.a.'].includes(fields.country.value.trim().toLowerCase())
   fields.country.setCustomValidity(fields.iron.checked&&!us?'The iron is available for US delivery only. Remove it for other countries.':'')
@@ -202,38 +253,62 @@ let key=crypto.randomUUID(),pending=false,complete=false
 f.addEventListener('input',()=>{if(!pending&&!complete)key=crypto.randomUUID()})
 f.addEventListener('submit',async e=>{
   e.preventDefault()
-  if(resume.get('resume')==='1'||pending||complete||!f.reportValidity())return
+  if(pending||complete||!f.reportValidity())return
+  if(!route||last!==JSON.stringify(pricing())||route==='pay'&&!shipping){last='';refresh();return}
   const fields=new FormData(f), params=new URLSearchParams(location.search)
   const campaign=['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>params.get(k)||'').filter(Boolean).join('/').slice(0,120)
   const data={name:fields.get('customer'),email:fields.get('email'),country:fields.get('country'),postal:fields.get('postal'),
     offer:3,crossover:fields.get('crossover'),boards:fields.has('boards'),solder:fields.has('solder'),iron:fields.has('iron'),
     pairs:Number(q.value),veneer:fields.get('finish')==='veneer',accept:fields.has('agree'),safety:fields.has('safety'),website:fields.get('website'),
-    version:'01-request-v2',key,campaign:campaign||(document.referrer.startsWith(location.origin+'/software')?'software':'direct')}
+    version:'01-request-v2',key,campaign:route==='wait'?'waitlist/'+campaign.slice(0,100):campaign||(document.referrer.startsWith(location.origin+'/software')?'software':'direct')}
   pending=true
   for(const element of f.querySelectorAll('input,button,select'))element.disabled=true
-  note.textContent='Submitting your request…'
+  note.textContent=route==='pay'?'Opening secure Stripe Checkout…':'Submitting your request…'
   try{
+    if(route==='pay'){
+      const result=await api({...data,action:'pay',shipping,version:'01-paid-v2'})
+      if(result.state==='checkout'&&new URL(result.url).origin==='https://checkout.stripe.com'){
+        complete=true;location.assign(result.url);return
+      }
+      note.textContent=result.state==='closed'?'Availability changed. Check the options again.':result.state==='limited'?'You have open checkouts. Complete one or wait for it to expire.':'Checkout is unavailable. Please try again or contact us.'
+      last=''
+      return
+    }
     const response=await fetch('https://krmpfqluefhkiahphyiw.supabase.co/functions/v1/sds-kit-request',{
       method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_R78YXzpvEKDwvpou4rbjIA_5SKKBBiV'},
       body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
     const result=await response.json()
     if(response.ok&&['received','saved'].includes(result.state)){
       complete=true
-      button.textContent='Request received'
+      button.textContent=route==='wait'?'Waiting list request received':'Request received'
       note.textContent='Your request is saved. No payment was taken. '+(result.state==='received'?'Check your email for confirmation.':'We could not send the confirmation email. Your request is still on file.')
     }else if(response.status===429)note.textContent='A recent request may already be on file. Check your inbox, or contact us below before trying again.'
     else if(response.status===409)note.textContent='Please refresh the page and review the latest assembly terms.'
     else if(response.status===400)note.textContent='Please check your name, email and destination, then try again.'
     else throw Error('Unavailable')
   }catch{
-    note.textContent='We could not confirm receipt. Retry with the same selections or contact us below.'
+    note.textContent='We could not connect. Retry with the same selections or contact us below.'
   }finally{
     pending=false
     if(!complete)for(const element of f.querySelectorAll('input,button,select'))element.disabled=false
     note.focus()
   }
 })
-update()
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+if(resume.get('checkout')==='returned'&&/^cs_live_[a-zA-Z0-9]{20,180}$/.test(resume.get('session_id')||'')){
+ const session=resume.get('session_id')
+ history.replaceState({},'',location.pathname+'#preorder')
+ f.hidden=true
+ const intro=document.querySelector('#preorder .intro')
+ intro.innerHTML='<h2>Checking your preorder</h2><p role="status">Please do not pay twice. Watch your email for confirmation.</p>'
+ const verify=async n=>{
+ const result=await api({action:'status',session}).catch(()=>({}))
+ if(result.state==='paid'){intro.querySelector('h2').textContent='Preorder confirmed';intro.querySelector('p').textContent='Thank you. We’ll email your receipt and edition number. Estimated shipment within three months of payment.'}
+ else if(n<22)setTimeout(()=>verify(n+1),5000)
+ else intro.querySelector('p').textContent='Confirmation pending. Please do not pay again. Contact info@meierwerks.com if you need help.'
+ }
+ verify(0)
+}else update()
 })()
 </script></div></section>
 </main>
