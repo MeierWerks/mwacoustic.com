@@ -83,6 +83,16 @@ main:has(#preorder) .split{align-items:start;gap:32px}
 #kit-form .review>.line{padding:10px}
 #kit-form .choices .board span,#kit-form .choices .board strong{grid-column:2/-1}
 }
+#kit-form{row-gap:12px}
+#kit-form .confirmation{grid-column:1/-1;border-top:1px solid var(--taupe);padding-top:10px}
+#kit-form .fine-print,#kit-form .fine-print p,#kit-form .fine-print small,#kit-form .confirmation>p:not(#mail-note),#kit-form .confirmation label{font:400 13px/1.5 var(--body);color:#625e56;margin:6px 0}
+#kit-form .fine-print a,#kit-form .confirmation p a{color:inherit;text-decoration:underline}
+#kit-form .fine-print summary{margin:4px 0}
+#kit-form .fine-print strong{font-weight:600}
+#kit-form .confirmation label{display:block;font-size:14px;color:#45423d;padding:4px 0}
+#kit-form .confirmation button{margin:8px 0}
+#kit-safety,#kit-terms{scroll-margin-top:100px;margin-top:10px}
+@media(min-width:851px){#kit-form .review>.choices{margin-top:0}}
 </style>
 <section id="preorder"><div class="wrap">
 <div class="intro"><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Request a pre-order</h2>
@@ -103,25 +113,13 @@ main:has(#preorder) .split{align-items:start;gap:32px}
 <label><input type="radio" name="finish" value="base" checked><img src="/assets/img/editions/panels.webp" alt="Bare plywood baffle"><span>Bare panels</span><strong>Included</strong></label>
 <label><input type="radio" name="finish" value="veneer"><img src="/assets/img/editions/walnut.webp" alt="Walnut veneer grain sample"><span>Walnut veneer<small>Applied to the panels. Natural grain varies.</small></span><strong>+$400 / pair</strong></label>
 </fieldset>
-<fieldset class="choices"><legend>Optional extras</legend>
+</div><div class="review"><fieldset class="choices"><legend>Optional extras</legend>
 <label class="board"><input type="checkbox" name="boards"><img src="/assets/img/editions/boards.webp" alt="SDS preview of the woofer and horn crossover mounting plates with components"><span>3D-printed crossover mounting boards<small>One set per stereo pair. Bare mounting plates only. Assembly required. The assembled example shows an earlier layout. Components arrive loose.</small></span><strong>+$45 / pair</strong></label>
 <label><input type="checkbox" name="solder"><img class="tool" src="/assets/img/editions/093-589.webp" alt="Philmore solder tube"><span>Philmore lead-free solder<small>0.032 in · One 0.6 oz pack per order</small></span><strong>+$15.02</strong></label>
 <label><input type="checkbox" name="iron"><img class="tool" src="/assets/img/editions/iron.webp" alt="Variable wattage soldering iron"><span>Adjustable soldering iron<small>0–50 W · One per order · US delivery only</small></span><strong>+$20.33</strong></label>
 <small>We’ll confirm accessory pricing and availability before payment.</small>
 </fieldset>
-</div><div class="review"><div class="line">Estimated subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
-<p id="kit-status" role="status">Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
-<p style="font-size:16px;line-height:1.5"><strong>Estimated shipment within three months of payment.</strong> The lead time starts when you pay. US shipping includes insured delivery priced by destination plus $40 for packing per stereo pair. We quote international shipping individually. You’ll see shipping and applicable taxes before payment.</p>
-<div id="kit-safety" style="font-size:16px;line-height:1.5;border-top:1px solid var(--taupe);padding-top:16px;margin-bottom:18px">
-<strong>Assembly safety and assumption of risk</strong>
-<p>Working with hot solder, fumes, electronics, sharp tools and heavy panels can cause burns, eye injuries, electric shock, fire or property damage. Disconnect equipment from power before wiring. Use eye protection, fume extraction and a stable work surface. Follow the tool and component instructions. If unsure, stop and seek qualified help.</p>
-<p>You undertake assembly, soldering, testing and installation at your own risk. To the extent permitted by law, you release MeierWerks and MW Acoustics from liability for injuries or damage arising from your assembly or misuse of the kit. This does not limit liability or rights that cannot legally be waived.</p>
-<small><a href="/assets/edition-01-safety.pdf">Download assembly safety (PDF)</a> · Edition 01 · v2 · December 17, 2026</small></div>
-<div id="kit-terms" style="font-size:16px;line-height:1.5"><strong>Final sale.</strong> Paid kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
-<details><summary>Preorder terms and refund rights</summary>
-<p>These kits require assembly and finishing. Review the kit contents, delivery estimate, shipping and handling charges and applicable taxes before paying.</p>
-<p>If we cannot ship on time, we will offer a revised date and the option to cancel for a full refund. Without your agreement to a delay, we will cancel and promptly refund the full amount. If we cannot fulfill your order, we will issue a full refund.</p>
-<p>For damaged, defective, missing or incorrect parts, contact us with your order number. We will arrange an appropriate remedy. Nothing in this policy limits your statutory rights, including any applicable withdrawal, cancellation, warranty or refund rights.</p></details></div>
+<div class="line">Estimated subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
 <fieldset><legend>Contact details</legend>
 <label class="contact-field">Name<input required autocomplete="name" name="customer" maxlength="100"></label>
 <label class="contact-field">Email<input required type="email" name="email" autocomplete="email" maxlength="254"></label>
@@ -129,12 +127,28 @@ main:has(#preorder) .split{align-items:start;gap:32px}
 <label class="contact-field">Postal code (optional)<input name="postal" autocomplete="postal-code" maxlength="20"></label>
 <label hidden>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
 </fieldset>
+</div>
+<div class="confirmation">
+<div class="fine-print">
+<p id="kit-status" role="status">Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
+<p><strong>Estimated shipment within three months of payment.</strong> The lead time starts when you pay. US shipping includes insured delivery priced by destination plus $40 for packing per stereo pair. We quote international shipping individually. You’ll see shipping and applicable taxes before payment.</p>
+<div id="kit-safety">
+<strong>Assembly safety and assumption of risk</strong>
+<p>Working with hot solder, fumes, electronics, sharp tools and heavy panels can cause burns, eye injuries, electric shock, fire or property damage. Disconnect equipment from power before wiring. Use eye protection, fume extraction and a stable work surface. Follow the tool and component instructions. If unsure, stop and seek qualified help.</p>
+<p>You undertake assembly, soldering, testing and installation at your own risk. To the extent permitted by law, you release MeierWerks and MW Acoustics from liability for injuries or damage arising from your assembly or misuse of the kit. This does not limit liability or rights that cannot legally be waived.</p>
+<small><a href="/assets/edition-01-safety.pdf">Download assembly safety (PDF)</a> · Edition 01 · v2 · December 17, 2026</small></div>
+<div id="kit-terms"><strong>Final sale.</strong> Paid kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
+<details><summary>Preorder terms and refund rights</summary>
+<p>These kits require assembly and finishing. Review the kit contents, delivery estimate, shipping and handling charges and applicable taxes before paying.</p>
+<p>If we cannot ship on time, we will offer a revised date and the option to cancel for a full refund. Without your agreement to a delay, we will cancel and promptly refund the full amount. If we cannot fulfill your order, we will issue a full refund.</p>
+<p>For damaged, defective, missing or incorrect parts, contact us with your order number. We will arrange an appropriate remedy. Nothing in this policy limits your statutory rights, including any applicable withdrawal, cancellation, warranty or refund rights.</p></details></div>
+</div>
 <p><label><input name="safety" type="checkbox" required> I understand that the crossovers require assembly and soldering. I accept the <a href="#kit-safety">assembly risks and liability terms</a>.</label></p>
 <p><label><input name="agree" type="checkbox" required> I understand this free request does not reserve a pair. I agree to the <a href="#kit-terms">preorder terms and refund policy</a> and agree to receive emails about this kit.</label></p>
-<p style="font-size:15px">We store your details and selections to handle this request and estimate delivery. <a href="/privacy">Privacy policy</a></p>
+<p>We store your details and selections to handle this request and estimate delivery. <a href="/privacy">Privacy policy</a></p>
 <button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit" disabled>Submit free request</button>
 <p id="mail-note" role="status" tabindex="-1"></p>
-<p style="font-size:15px">For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></div></form>
+<p>For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></div></form>
 <script>
 (()=>{
 const f=document.getElementById('kit-form'), q=f.elements.pairs
