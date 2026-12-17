@@ -126,9 +126,9 @@ main:has(#preorder) #contents{padding-block:0}
 <strong>Crossover assembly and soldering required.</strong>
 <small>Both crossover kits ship as loose parts. You mount, wire and solder each crossover.</small>
 <label><input type="radio" name="crossover" value="basic" checked required><img class="tool" src="/assets/img/editions/257-666.webp" alt="Dayton Audio laminated steel woofer coil"><span>Basic<small>Dayton Audio coils, polypropylene capacitors and DNR resistors.</small></span><strong>Included</strong></label>
-<label><input type="radio" name="crossover" value="upgraded"><img class="tool" src="/assets/img/editions/255-820.webp" alt="Jantzen Audio toroidal woofer C-Coil"><span>Upgraded · Jantzen<small>Jantzen coils and capacitors with Superes and Dayton precision resistors.</small></span><strong>+$449.24 / pair</strong></label>
+<label><input type="radio" name="crossover" value="upgraded"><img class="tool" src="/assets/img/editions/027-493.webp" alt="Jantzen Superior Z-Cap 18 µF"><span>Upgraded · Jantzen<small>Jantzen Litz coil, Superior Z-Caps and Superes resistor, Audyn Q4, Dayton I-core and DPR10 resistors.</small></span><strong>+$263.76 / pair</strong></label>
 <small>The upgrade replaces Basic for both speakers. Mounting boards are optional.</small>
-<p id="kit-lead" role="status" style="font-size:16px" hidden>The Jantzen Amber Z-Cap is currently out of stock. You can request this option now. We’ll confirm availability before payment.</p>
+<p id="kit-lead" role="status" style="font-size:16px" hidden>Limited quantities. Orders beyond the available upgrade count require a quote.</p>
 </fieldset>
 <fieldset class="choices"><legend>Cabinet options</legend>
 <label><input type="radio" name="finish" value="base" checked><img src="/assets/img/editions/panels.webp" alt="Bare plywood baffle"><span>Bare panels</span><strong>Included</strong></label>
@@ -193,7 +193,7 @@ const summary=document.getElementById('shipping-summary')
 let route='',shipping=0,generation=0,timer,last=''
 const pricing=()=>{
  const fields=f.elements
- return {action:'quote',postal:fields.postal.value.trim(),country:fields.country.value.trim(),pairs:Number(q.value),veneer:fields.finish.value==='veneer',boards:fields.boards.checked,solder:fields.solder.checked,iron:fields.iron.checked,crossover:fields.crossover.value}
+ return {action:'quote',revision:4,postal:fields.postal.value.trim(),country:fields.country.value.trim(),pairs:Number(q.value),veneer:fields.finish.value==='veneer',boards:fields.boards.checked,solder:fields.solder.checked,iron:fields.iron.checked,crossover:fields.crossover.value}
 }
 function refresh(){
  const d=pricing(),fingerprint=JSON.stringify(d)
@@ -211,7 +211,8 @@ function refresh(){
  if(!['ready','closed'].includes(result.state))throw Error()
  const us=/^(us|usa|united states|united states of america|u\.s\.|u\.s\.a\.)$/i.test(d.country)
  const limited=result.available<d.pairs
- const quote=!us||!result.premium&&d.crossover==='upgraded'||result.state==='closed'
+ if(d.crossover==='upgraded')document.getElementById('kit-lead').textContent=result.premium&&result.premiumLeft>0?'Upgraded pairs available: '+result.premiumLeft+'. Larger orders require a quote.':'Upgraded crossover currently available by quote only.'
+ const quote=!us||(!result.premium||result.premiumLeft<d.pairs)&&d.crossover==='upgraded'||result.state==='closed'
  fieldsRequired(us&&!limited&&!quote)
  if(limited||quote||!result.shipping&&/^\d{5}$/.test(d.postal)){
  route=limited?'wait':'request'
@@ -240,7 +241,7 @@ const update=()=>{
   const fields=f.elements
   const upgraded=fields.crossover.value==='upgraded'
   document.getElementById('kit-lead').hidden=!upgraded
-  const cents=Number(q.value)*((fields.finish.value==='veneer'?290000:250000)+(upgraded?44924:0)+(fields.boards.checked?4500:0))+(fields.solder.checked?1502:0)+(fields.iron.checked?2033:0)
+  const cents=Number(q.value)*((fields.finish.value==='veneer'?290000:250000)+(upgraded?26376:0)+(fields.boards.checked?4500:0))+(fields.solder.checked?1502:0)+(fields.iron.checked?2033:0)
   merchandise=cents;refresh()
   document.getElementById('kit-total').value=(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0})
   const us=['us','usa','united states','united states of america','u.s.','u.s.a.'].includes(fields.country.value.trim().toLowerCase())
@@ -258,7 +259,7 @@ f.addEventListener('submit',async e=>{
   const fields=new FormData(f), params=new URLSearchParams(location.search)
   const campaign=['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>params.get(k)||'').filter(Boolean).join('/').slice(0,120)
   const data={name:fields.get('customer'),email:fields.get('email'),country:fields.get('country'),postal:fields.get('postal'),
-    offer:3,crossover:fields.get('crossover'),boards:fields.has('boards'),solder:fields.has('solder'),iron:fields.has('iron'),
+    offer:3,revision:4,crossover:fields.get('crossover'),boards:fields.has('boards'),solder:fields.has('solder'),iron:fields.has('iron'),
     pairs:Number(q.value),veneer:fields.get('finish')==='veneer',accept:fields.has('agree'),safety:fields.has('safety'),website:fields.get('website'),
     version:'01-request-v2',key,campaign:route==='wait'?'waitlist/'+campaign.slice(0,100):campaign||(document.referrer.startsWith(location.origin+'/software')?'software':'direct')}
   pending=true
