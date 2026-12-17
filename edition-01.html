@@ -220,7 +220,7 @@ function refresh(){
  summary.textContent=(limited?'Insufficient pairs available. Join the waiting list for this selection.':'We’ll confirm availability and delivery by email.')+' No payment will be taken.'
  }else{
  route='pay'
- button.textContent='Pay for preorder →'
+ button.textContent='Buy now'
  shipping=result.shipping
  summary.textContent=shipping?'Insured delivery and packing '+usd(shipping)+' · '+usd(shipping+subtotal())+' before tax. Use the same ZIP at Stripe Checkout. A different ZIP requires manual review.':'Enter your five-digit ZIP to see shipping and packing.'
  }
