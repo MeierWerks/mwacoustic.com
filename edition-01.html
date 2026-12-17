@@ -119,7 +119,7 @@ main:has(#preorder) #contents{padding-block:0}
 <div class="intro"><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Configure your kit</h2>
 <p>Each kit builds two speakers. You assemble the flat-pack cabinets and apply the final finish. <a href="#contents">Review included parts and exclusions</a>.</p>
 <p><a href="/assets/edition-01-crossover.pdf">Compare Basic and Upgraded crossover specifications (PDF)</a>. Choose one crossover for all pairs.</p>
-<p>US preorders are paid in full at Stripe Checkout. The 10PR300 woofer is on backorder. International delivery and unavailable components require a quote before payment.</p></div>
+<p>US preorders are paid in full at Stripe Checkout. Estimated shipment within three months of payment. The 10PR300 woofer is on backorder. International delivery and unavailable components require a quote before payment.</p></div>
 <form method="post" id="kit-form" style="padding:26px;border:1px solid var(--taupe)">
 <div><div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
 <fieldset class="choices"><legend>Crossover components</legend>
@@ -151,28 +151,16 @@ main:has(#preorder) #contents{padding-block:0}
 <p id="shipping-summary" role="status"></p>
 </div>
 <div class="confirmation">
-<div class="fine-print">
-<p id="kit-status">Shipping and taxes are extra. US rates use distance bands from Kent, CT. ZIP geography from <a href="https://www.geonames.org/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-<p><strong>Estimated shipment within three months of payment.</strong> The lead time starts when you pay. US shipping includes insured delivery priced by destination plus $40 for packing per stereo pair. We quote international shipping individually. You’ll see shipping and applicable taxes before payment.</p>
-<div id="kit-safety">
-<strong>Assembly safety and assumption of risk</strong>
-<p>Working with hot solder, fumes, electronics, sharp tools and heavy panels can cause burns, eye injuries, electric shock, fire or property damage. Disconnect equipment from power before wiring. Use eye protection, fume extraction and a stable work surface. Follow the tool and component instructions. If unsure, stop and seek qualified help.</p>
-<p>You undertake assembly, soldering, testing and installation at your own risk. To the extent permitted by law, you release MeierWerks and MW Acoustics from liability for injuries or damage arising from your assembly or misuse of the kit. This does not limit liability or rights that cannot legally be waived.</p>
-<small><a href="/assets/edition-01-safety.pdf">Download assembly safety (PDF)</a> · Edition 01 · v2 · December 17, 2026</small></div>
-<div id="kit-terms"><strong>Final sale.</strong> Paid kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
-<details><summary>Preorder terms and refund rights</summary>
-<p>These kits require assembly and finishing. Review the kit contents, delivery estimate, shipping and handling charges and applicable taxes before paying.</p>
-<p>If we cannot ship on time, we will offer a revised date and the option to cancel for a full refund. Without your agreement to a delay, we will cancel and promptly refund the full amount. If we cannot fulfill your order, we will issue a full refund.</p>
-<p>For damaged, defective, missing or incorrect parts, contact us with your order number. We will arrange an appropriate remedy. Nothing in this policy limits your statutory rights, including any applicable withdrawal, cancellation, warranty or refund rights.</p></details></div>
+<div id="quote-consent" hidden>
+<p><label><input name="safety" type="checkbox"> I understand that the crossovers require assembly and soldering. I accept the <a target="_blank" rel="noopener" href="/edition-01-terms#kit-safety">assembly risks and liability terms</a>.</label></p>
+<p><label><input name="agree" type="checkbox"> I agree to the <a target="_blank" rel="noopener" href="/edition-01-terms#kit-terms">preorder terms and refund policy</a> and agree to receive emails about this kit.</label></p>
 </div>
-<p><label><input name="safety" type="checkbox" required> I understand that the crossovers require assembly and soldering. I accept the <a href="#kit-safety">assembly risks and liability terms</a>.</label></p>
-<p><label><input name="agree" type="checkbox" required> I agree to the <a href="#kit-terms">preorder terms and refund policy</a> and agree to receive emails about this kit.</label></p>
-<p>We store your details and selections to process your preorder or quote. <a href="/privacy">Privacy policy</a></p>
 <button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit" disabled>Checking availability…</button>
 <p id="mail-note" role="status" tabindex="-1"></p>
-<p>For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></div></form>
+<p class="kit-links"><a href="/edition-01-terms" target="_blank" rel="noopener">Terms &amp; safety</a> · <a href="/privacy">Privacy</a></p></div></form>
 <script>
 (()=>{
+if(['#kit-safety','#kit-terms'].includes(location.hash)){location.replace('/edition-01-terms'+location.hash);return}
 const f=document.getElementById('kit-form'), q=f.elements.pairs
 for(let n=1;n<=25;n++)q.add(new Option(n,n))
 const resume=new URLSearchParams(location.search)
@@ -222,7 +210,13 @@ function refresh(){
  route='pay'
  button.textContent='Buy now'
  shipping=result.shipping
- summary.textContent=shipping?'Insured delivery and packing '+usd(shipping)+' · '+usd(shipping+subtotal())+' before tax. Use the same ZIP at Stripe Checkout. A different ZIP requires manual review.':'Enter your five-digit ZIP to see shipping and packing.'
+ summary.textContent=shipping?'Choose at Stripe Checkout · USPS Ground Advantage '+usd(shipping)+(result.priority?' or Priority Mail '+usd(result.priority):'')+'. Includes packing and insurance.':'Enter your ZIP to compare shipping options.'
+ }
+ const consent=document.getElementById('quote-consent')
+ consent.hidden=route==='pay'
+ for(const box of consent.querySelectorAll('input')){
+   box.required=!consent.hidden
+   if(consent.hidden)box.checked=false
  }
  button.disabled=false
  }catch{if(seq===generation){summary.textContent='Could not check availability. Retry below.';button.textContent='Retry';button.disabled=false;last=''}}
@@ -235,14 +229,12 @@ function fieldsRequired(required){
  else field.removeAttribute('pattern')
 }
 const usd=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
-let merchandise=0
-const subtotal=()=>merchandise
 const update=()=>{
   const fields=f.elements
   const upgraded=fields.crossover.value==='upgraded'
   document.getElementById('kit-lead').hidden=!upgraded
   const cents=Number(q.value)*((fields.finish.value==='veneer'?290000:250000)+(upgraded?26376:0)+(fields.boards.checked?4500:0))+(fields.solder.checked?1502:0)+(fields.iron.checked?2033:0)
-  merchandise=cents;refresh()
+  refresh()
   document.getElementById('kit-total').value=(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0})
   const us=['us','usa','united states','united states of america','u.s.','u.s.a.'].includes(fields.country.value.trim().toLowerCase())
   fields.country.setCustomValidity(fields.iron.checked&&!us?'The iron is available for US delivery only. Remove it for other countries.':'')
@@ -267,7 +259,8 @@ f.addEventListener('submit',async e=>{
   note.textContent=route==='pay'?'Opening secure Stripe Checkout…':'Submitting your request…'
   try{
     if(route==='pay'){
-      const result=await api({...data,action:'pay',shipping,version:'01-paid-v2'})
+      delete data.accept;delete data.safety
+      const result=await api({...data,action:'pay',shipping,version:'01-paid-v3'})
       if(result.state==='checkout'&&new URL(result.url).origin==='https://checkout.stripe.com'){
         complete=true;location.assign(result.url);return
       }
