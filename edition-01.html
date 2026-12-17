@@ -20,7 +20,7 @@
         <div><p class="eyebrow">Preorder requests are open</p><p>Send a no-charge request. We’ll email you with availability and shipping details before inviting you to place a paid order.</p>
         <p><a href="#preorder">Choose options and see pricing →</a></p></div></div></section>
         <section id="contents"><div class="wrap split"><div><h2>In the kit</h2><p>Loudspeaker drivers, crossover parts, CNC cut flat-pack panels, 3D-printed horns, binding posts, stuffing, acoustic foam, engraved numbered signature plates and component mounting hardware.</p>
-        <p>Optional veneer · $400 per pair. We apply and trim the veneer on the exterior panel faces of both speakers before packing them flat. You assemble the cabinets and apply your choice of protective finish.</p></div><div><h2>You supply</h2>
+        <p>Optional walnut veneer · $400 per pair. We apply and trim the veneer on the exterior panel faces of both speakers before packing them flat. You assemble the cabinets and apply your choice of protective finish.</p></div><div><h2>You supply</h2>
         <p>Cabinet glue and adhesives, structural nails or screws, sandpaper, sanding equipment, paint, stain or lacquer, and assembly and finishing tools.</p>
         <p>The supplied screws mount components. You provide the fasteners that join the cabinet panels.</p></div></div></section>
         <section><div class="wrap legal"><h2>Before you build</h2>
@@ -44,6 +44,17 @@
 #kit-form .extra strong{margin-left:auto;white-space:nowrap}
 #kit-form .extra small{display:block;line-height:1.45;font-size:14px}
 @media(max-width:500px){#kit-form .extra{flex-wrap:wrap}#kit-form .extra span{width:calc(100% - 30px)}}
+#kit-form .choices label{display:grid;grid-template-columns:auto 90px 1fr;gap:6px 12px;align-items:center;padding:10px;border:1px solid var(--taupe);margin:12px 0;cursor:pointer}
+#kit-form .choices label:has(input:checked){background:#e1e9da;border-color:var(--green)}
+#kit-form .choices input,#kit-form .choices img{grid-row:1/3;margin:0}
+#kit-form .choices img{width:90px;height:80px;object-fit:cover;border-radius:4px}
+#kit-form .choices strong{grid-column:3;margin:0;font-size:15px}
+#kit-form .choices label small{display:block;line-height:1.35;font-size:14px}
+#kit-form .choices .board img{grid-column:1/-1;grid-row:1;width:100%;height:auto}
+#kit-form .choices .board input{grid-row:2/4}
+#kit-form .choices .board span,#kit-form .choices .board strong{grid-column:2/-1}
+#kit-form .choices img.tool{object-fit:contain;background:white}
+@media(max-width:550px){#kit-form .choices label{grid-template-columns:auto 1fr;gap:10px}#kit-form .choices img{grid-column:1/-1;grid-row:1;width:100%;height:128px}#kit-form .choices input{grid-row:2/4}#kit-form .choices strong{grid-column:2}}
 </style>
 <section id="preorder"><div class="wrap split">
 <div><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Request a pre-order</h2>
@@ -51,18 +62,18 @@
 <p>Choose your options and submit a free request. We’ll email you when availability and shipping details are ready. This is not a binding order. No payment is due and no edition number is reserved.</p></div>
 <form method="post" id="kit-form" style="padding:26px;border:1px solid var(--taupe)">
 <div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
-<fieldset><legend>Cabinet options</legend>
-<label class="line"><span><input type="radio" name="finish" value="base" checked> Bare panels</span><strong>Included</strong></label>
-<label class="line"><span><input type="radio" name="finish" value="veneer"> Veneer</span><strong>+$400 / pair</strong></label>
+<fieldset class="choices"><legend>Cabinet options</legend>
+<label><input type="radio" name="finish" value="base" checked><img src="/assets/img/editions/panels.webp" alt="Bare plywood baffle"><span>Bare panels</span><strong>Included</strong></label>
+<label><input type="radio" name="finish" value="veneer"><img src="/assets/img/editions/walnut.webp" alt="Walnut veneer grain sample"><span>Walnut veneer<small>Applied to the panels. Natural grain varies.</small></span><strong>+$400 / pair</strong></label>
 </fieldset>
-<fieldset><legend>Optional extras</legend>
-<label class="extra"><input type="checkbox" name="boards"><span>3D-printed crossover mounting boards<small>Two per stereo pair. Mounting plates only. We’ll quote these separately.</small></span><strong>Request quote</strong></label>
-<label class="extra"><input type="checkbox" name="solder"><span>Philmore lead-free solder<small>0.032 in · One 0.6 oz pack per order</small></span><strong>+$15.02</strong></label>
-<label class="extra"><input type="checkbox" name="station"><span>Stahl adjustable soldering station<small>STSSVT · One per order · US delivery only</small></span><strong>+$27.48</strong></label>
+<fieldset class="choices"><legend>Optional extras</legend>
+<label class="board"><input type="checkbox" name="boards"><img src="/assets/img/editions/boards.webp" alt="SDS preview of the woofer and horn crossover mounting plates with components"><span>3D-printed crossover mounting boards<small>One set per stereo pair. SDS preview shows component placement. Final layout subject to fit verification.</small></span><strong>+$45 / pair</strong></label>
+<label><input type="checkbox" name="solder"><img class="tool" src="/assets/img/editions/093-589.webp" alt="Philmore solder tube"><span>Philmore lead-free solder<small>0.032 in · One 0.6 oz pack per order</small></span><strong>+$15.02</strong></label>
+<label><input type="checkbox" name="iron"><img class="tool" src="/assets/img/editions/iron.webp" alt="Variable wattage soldering iron"><span>Adjustable soldering iron<small>0–50 W · One per order · US delivery only</small></span><strong>+$20.33</strong></label>
 <small>We’ll confirm accessory pricing and availability before payment.</small>
 </fieldset>
 <div class="line">Estimated subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
-<p id="kit-status" role="status"><span id="board-note" hidden>Mounting boards are excluded until quoted. </span>Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
+<p id="kit-status" role="status">Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
 <div id="kit-terms" style="font-size:16px;line-height:1.5"><strong>Final sale.</strong> Paid kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
 <details><summary>Preorder terms and refund rights</summary>
 <p>These kits require assembly and finishing. Review the kit contents, delivery estimate, shipping and handling charges and applicable taxes before paying.</p>
@@ -84,13 +95,22 @@
 (()=>{
 const f=document.getElementById('kit-form'), q=f.elements.pairs
 for(let n=1;n<=25;n++)q.add(new Option(n,n))
+const resume=new URLSearchParams(location.search)
+if(resume.get('resume')==='1'){
+  const count=Number(resume.get('pairs'))
+  if(Number.isInteger(count)&&count>=1&&count<=25)q.value=String(count)
+  f.elements.finish.value=resume.get('veneer')==='1'?'veneer':'base'
+  for(const option of ['boards','solder','iron'])f.elements[option].checked=resume.get(option)==='1'
+  document.querySelector('#preorder h2').textContent='Review your selections'
+  document.getElementById('kit-status').textContent='Your request is already on file. Paid checkout is not open yet. No need to submit again. To change your request, contact info@meierwerks.com.'
+  for(const el of f.querySelectorAll('.contact-field, [name=agree],button[type=submit]'))el.closest('fieldset,p,button').hidden=true
+}
 const update=()=>{
   const fields=f.elements
-  const cents=Number(q.value)*(fields.finish.value==='veneer'?290000:250000)+(fields.solder.checked?1502:0)+(fields.station.checked?2748:0)
+  const cents=Number(q.value)*((fields.finish.value==='veneer'?290000:250000)+(fields.boards.checked?4500:0))+(fields.solder.checked?1502:0)+(fields.iron.checked?2033:0)
   document.getElementById('kit-total').value=(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100?2:0})
-  document.getElementById('board-note').hidden=!fields.boards.checked
   const us=['us','usa','united states','united states of america','u.s.','u.s.a.'].includes(fields.country.value.trim().toLowerCase())
-  fields.country.setCustomValidity(fields.station.checked&&!us?'The station is available for US delivery only. Remove it for other countries.':'')
+  fields.country.setCustomValidity(fields.iron.checked&&!us?'The iron is available for US delivery only. Remove it for other countries.':'')
 }
 f.addEventListener('input',update)
 const button=f.querySelector('button'), note=document.getElementById('mail-note')
@@ -99,11 +119,11 @@ let key=crypto.randomUUID(),pending=false,complete=false
 f.addEventListener('input',()=>{if(!pending&&!complete)key=crypto.randomUUID()})
 f.addEventListener('submit',async e=>{
   e.preventDefault()
-  if(pending||complete||!f.reportValidity())return
+  if(resume.get('resume')==='1'||pending||complete||!f.reportValidity())return
   const fields=new FormData(f), params=new URLSearchParams(location.search)
   const campaign=['utm_source','utm_medium','utm_campaign','utm_content'].map(k=>params.get(k)||'').filter(Boolean).join('/').slice(0,120)
   const data={name:fields.get('customer'),email:fields.get('email'),country:fields.get('country'),postal:fields.get('postal'),
-    boards:fields.has('boards'),solder:fields.has('solder'),station:fields.has('station'),
+    offer:2,boards:fields.has('boards'),solder:fields.has('solder'),iron:fields.has('iron'),
     pairs:Number(q.value),veneer:fields.get('finish')==='veneer',accept:fields.has('agree'),website:fields.get('website'),
     version:'01-request-v1',key,campaign:campaign||(document.referrer.startsWith(location.origin+'/software')?'software':'direct')}
   pending=true
