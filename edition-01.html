@@ -17,7 +17,7 @@
         <h2 style="color:inherit">The assembled cabinet</h2><p>16.14 in wide × 17.00 in high × 14.74 in deep. The horn sits above the cabinet and adds to the overall height.</p>
         <p>Walnut finish shown for illustration. The base kit includes bare panels. The optional veneer comes pre-applied without a protective topcoat.</p></div></div></section><figure class="wrap"><img loading="lazy" src="/assets/img/editions/kit-1920.webp" srcset="/assets/img/editions/kit-768.webp 768w, /assets/img/editions/kit-1920.webp 1920w" sizes="100vw" width="1920" height="1280" style="width:100%;height:auto" alt="Wooden baffle, horn, drivers and crossover components on a workbench"><figcaption>Workshop photograph · Selected components shown</figcaption></figure><section><div class="wrap split"><div><h2>From SDS to your workbench</h2>
         <p>Build two cabinets from CNC cut panels, fit the printed horns and choose the finish for your room.</p><p>Designed by Jay Lee in <a href="/software">Speaker Design Suite</a>. Each edition number identifies a stereo pair.</p></div>
-        <div><p class="eyebrow">Preorders have not opened</p><p>Shipping costs, destinations and the estimated fulfillment window will be posted before checkout opens. Applicable taxes will be shown before payment.</p>
+        <div><p class="eyebrow">Preorder requests are open</p><p>Send a no-charge request. We’ll email you with availability and shipping details before inviting you to place a paid order.</p>
         <p><a href="#preorder">Choose options and see pricing →</a></p></div></div></section>
         <section id="contents"><div class="wrap split"><div><h2>In the kit</h2><p>Loudspeaker drivers, crossover parts, CNC cut flat-pack panels, 3D-printed horns, binding posts, stuffing, acoustic foam, engraved numbered signature plates and component mounting hardware.</p>
         <p>Optional veneer · $400 per pair. We apply and trim the veneer on the exterior panel faces of both speakers before packing them flat. You assemble the cabinets and apply your choice of protective finish.</p></div><div><h2>You supply</h2>
@@ -35,9 +35,9 @@
 #kit-form .line strong{white-space:nowrap}
 </style>
 <section id="preorder"><div class="wrap split">
-<div><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Choose your kit</h2>
+<div><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Request a pre-order</h2>
 <p>Each kit builds two speakers. You assemble the flat-pack cabinets and apply the final finish. <a href="#contents">Review included parts and exclusions</a>.</p>
-<p>Preorders are not open yet. You can check the price for your preferred configuration below.</p></div>
+<p>Choose your options and send us your request by email. This is not a binding order. No payment is due and no edition number is reserved.</p></div>
 <form id="kit-form" style="padding:26px;border:1px solid var(--taupe)">
 <div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
 <fieldset><legend>Cabinet options</legend>
@@ -46,19 +46,32 @@
 </fieldset>
 <div class="line">Subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
 <p id="kit-status" role="status">Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
-<div id="kit-terms" style="font-size:16px;line-height:1.5"><strong>Final sale.</strong> Kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
+<div id="kit-terms" style="font-size:16px;line-height:1.5"><strong>Final sale.</strong> Paid kit preorders are nonrefundable for a change of mind, except where the law provides otherwise.
 <details><summary>Preorder terms and refund rights</summary>
 <p>These kits require assembly and finishing. Review the kit contents, delivery estimate, shipping and handling charges and applicable taxes before paying.</p>
 <p>If we cannot ship on time, we will offer a revised date and the option to cancel for a full refund. Without your agreement to a delay, we will cancel and promptly refund the full amount. If we cannot fulfill your order, we will issue a full refund.</p>
 <p>For damaged, defective, missing or incorrect parts, contact us with your order number. We will arrange an appropriate remedy. Nothing in this policy limits your statutory rights, including any applicable withdrawal, cancellation, warranty or refund rights.</p></details></div>
-<p><a href="/contact">Ask about this kit →</a></p></form>
+<p><label><input name="agree" type="checkbox" required> I understand this is a free request and agree to the final-sale terms for a future paid order, subject to my legal rights.</label></p>
+<button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit">Prepare preorder email →</button>
+<p id="mail-note" aria-live="polite">Send the draft in your email app to complete your request. You can also email info@meierwerks.com with your kit options and destination country and postal code.</p></form>
 <script>
 (()=>{
 const f=document.getElementById('kit-form'), q=f.elements.pairs
 for(let n=1;n<=25;n++)q.add(new Option(n,n))
 const update=()=>document.getElementById('kit-total').value='$'+(Number(q.value)*(f.elements.finish.value==='veneer'?2900:2500)).toLocaleString('en-US')
 f.addEventListener('input',update)
-f.addEventListener('submit',e=>e.preventDefault())
+f.addEventListener('submit',e=>{
+  e.preventDefault()
+  if(!f.reportValidity()) return
+  const finish=f.elements.finish.value==='veneer'?'Veneer':'Bare panels'
+  const body=['Please email me about the Special Edition Flat Pack Speaker Kit.',
+    'Stereo pairs: '+q.value,'Cabinet option: '+finish,
+    'Subtotal before delivery and tax: '+document.getElementById('kit-total').value+' USD',
+    'Destination country and postal code: [please fill in]',
+    'Name: [please fill in]',
+    'I understand this request is free and does not reserve a pair. I acknowledge the final-sale terms for paid orders, subject to my legal rights.'].join('\r\n')
+  location.href='mailto:info@meierwerks.com?subject='+encodeURIComponent('SDS Special Edition 01 preorder request')+'&body='+encodeURIComponent(body)
+})
 update()
 })()
 </script></div></section>
