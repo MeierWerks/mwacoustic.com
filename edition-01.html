@@ -55,15 +55,42 @@
 #kit-form .choices .board input{grid-row:2/4}
 #kit-form .choices .board span,#kit-form .choices .board strong{grid-column:2/-1}
 #kit-form .choices img.tool{object-fit:contain;background:white}
-@media(max-width:550px){#kit-form .choices label{grid-template-columns:auto 1fr;gap:10px}#kit-form .choices img{grid-column:1/-1;grid-row:1;width:100%;height:128px}#kit-form .choices input{grid-row:2/4}#kit-form .choices strong{grid-column:2}}
+main:has(#preorder) section{padding-block:clamp(30px,4vw,64px)}
+main:has(#preorder) .band-black+.band-black{padding-top:0}
+main:has(#preorder) .split{align-items:start;gap:32px}
+#preorder .wrap{display:block;max-width:1160px}
+#preorder .intro{max-width:78ch;margin-bottom:24px}
+#preorder p,#kit-form{font-size:16px;line-height:1.48}
+#preorder p{margin:10px 0}
+#kit-form{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+#kit-form>div{min-width:0}
+#kit-form .line:first-child{margin-top:0}
+#kit-form .review>.line{padding:16px;background:var(--ink);color:white}
+#kit-form .choices label{margin:8px 0;border-radius:6px}
+#kit-form .choices .board img{max-height:165px;object-fit:contain;background:#101010}
+#kit-form fieldset{border-bottom:none;padding:6px 0;margin:18px 0 8px}
+#kit-form legend{font-size:19px}
+#kit-form .choices>small{display:block;line-height:1.4}
+#kit-form button{width:100%;border:none;font:600 17px var(--body)}
+#kit-form summary{cursor:pointer;margin:10px 0;text-decoration:underline}
+@media(max-width:850px){#kit-form{grid-template-columns:1fr;padding:16px!important;gap:12px}}
+@media(max-width:550px){
+#kit-form .choices label{grid-template-columns:auto 56px minmax(0,1fr);gap:5px 8px;padding:8px}
+#kit-form .choices img{width:56px;height:60px}
+#kit-form .choices label span{overflow-wrap:anywhere}
+#kit-form .choices .board img{width:100%;height:auto}
+#kit-form .line{gap:4px}
+#kit-form .review>.line{padding:10px}
+#kit-form .choices .board span,#kit-form .choices .board strong{grid-column:2/-1}
+}
 </style>
-<section id="preorder"><div class="wrap split">
-<div><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Request a pre-order</h2>
+<section id="preorder"><div class="wrap">
+<div class="intro"><p class="eyebrow">Special edition · 25 numbered pairs</p><h2>Request a pre-order</h2>
 <p>Each kit builds two speakers. You assemble the flat-pack cabinets and apply the final finish. <a href="#contents">Review included parts and exclusions</a>.</p>
 <p><a href="/assets/edition-01-crossover.pdf">Compare Basic and Upgraded crossover specifications (PDF)</a>. Choose one crossover for all pairs in this request. We’ll confirm parts availability before payment.</p>
-<p>Choose your options and submit a free request. We’ll email you when availability and shipping details are ready. This is not a binding order. No payment is due and no edition number is reserved.</p></div>
+<p>Requests are free and nonbinding. We’ll email availability and shipping details. No pair is reserved.</p></div>
 <form method="post" id="kit-form" style="padding:26px;border:1px solid var(--taupe)">
-<div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
+<div><div class="line"><strong>Flat Pack Speaker Kit</strong><span>$2,500 / pair</span></div><div class="line"><label for="pairs">Stereo pairs</label> <select id="pairs" name="pairs" style="padding:10px;font:inherit"></select></div>
 <fieldset class="choices"><legend>Crossover components</legend>
 <strong>Crossover assembly and soldering required.</strong>
 <small>Both crossover kits ship as loose parts. You mount, wire and solder each crossover.</small>
@@ -82,7 +109,7 @@
 <label><input type="checkbox" name="iron"><img class="tool" src="/assets/img/editions/iron.webp" alt="Variable wattage soldering iron"><span>Adjustable soldering iron<small>0–50 W · One per order · US delivery only</small></span><strong>+$20.33</strong></label>
 <small>We’ll confirm accessory pricing and availability before payment.</small>
 </fieldset>
-<div class="line">Estimated subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
+</div><div class="review"><div class="line">Estimated subtotal <strong><output id="kit-total" aria-live="polite">$2,500</output> USD</strong></div>
 <p id="kit-status" role="status">Shipping and taxes are extra. Selecting options does not reserve a pair or take payment.</p>
 <p style="font-size:16px;line-height:1.5"><strong>Estimated shipment within three months of payment.</strong> The lead time starts when you pay. US shipping includes insured delivery priced by destination plus $40 for packing per stereo pair. We quote international shipping individually. You’ll see shipping and applicable taxes before payment.</p>
 <div id="kit-safety" style="font-size:16px;line-height:1.5;border-top:1px solid var(--taupe);padding-top:16px;margin-bottom:18px">
@@ -107,7 +134,7 @@
 <p style="font-size:15px">We store your details and selections to handle this request and estimate delivery. <a href="/privacy">Privacy policy</a></p>
 <button style="padding:14px 20px;background:#121211;color:white;cursor:pointer" type="submit" disabled>Submit free request</button>
 <p id="mail-note" role="status" tabindex="-1"></p>
-<p style="font-size:15px">For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></form>
+<p style="font-size:15px">For changes or withdrawal, email <a href="mailto:info@meierwerks.com">info@meierwerks.com</a>.</p></div></form>
 <script>
 (()=>{
 const f=document.getElementById('kit-form'), q=f.elements.pairs
