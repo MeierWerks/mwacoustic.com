@@ -73,3 +73,9 @@
 - Follow-up: transmission-line tower tile → horn bookshelf rear render, padded to 4:3 by extending its background (builds/build-horn-bookshelf-rear.webp); old build-tl-tower.jpg unreferenced.
 - Follow-up: cherry tower tile → three-way tower render (builds/build-three-way-tower.webp); old build-cherry-tower.jpg unreferenced. All four build tiles now new.
 - Fix: hero had the app parts-list overlay faintly visible on narrow screens; painted out with floor tone.
+
+2026-12-21 Order dashboard two-step sign-in (Claude)
+supplier-portal has required a verified authenticator (AAL2) since 2026-11-25; the page had no screens for it, so every sign-in read "no dashboard access".
+portal/orders.{html,css,js}: added view-mfa-setup and view-mfa-verify (TOTP enrol + challenge), mock-mode coverage; site/ copies updated verbatim.
+Published to gh-pages (portal files only) at Bennett's request. Backend reorder + monitor checks are in the SDS repo.
+Any branch that publishes site/ MUST carry this portal/ or the dashboard locks everyone out again (ops monitor check site:order_dashboard alerts).

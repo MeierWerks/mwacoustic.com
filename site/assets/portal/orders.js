@@ -165,7 +165,45 @@
       return s;
     }
     var pendingCodeEmail = null;
+    // Mock two-step sign-in. An email starting with enrolled@ already has an authenticator; every other address sets
+    // one up on first sign-in. Any 6-digit code except 000000 works. State lives for the tab only.
+    var MKEY = 'mw-mock-mfa';
+    function mfaState() {
+      var m = null;
+      try { m = JSON.parse(sessionStorage.getItem(MKEY)); } catch (e) { m = null; }
+      var s = session();
+      if (!m || !s || m.email !== s.user.email) m = { email: s ? s.user.email : '', verified: !!s && /^enrolled@/i.test(s.user.email), pending: false, aal2: false };
+      return m;
+    }
+    function setMfaState(m) { sessionStorage.setItem(MKEY, JSON.stringify(m)); }
+    var MOCK_QR = 'data:image/svg+xml;utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><path d="M1 1h3v3H1zM6 1h3v3H6zM1 6h3v3H1zM6 6h1v1H6zM8 8h1v1H8z"/></svg>');
+    var mfa = {
+      listFactors: async function () {
+        await wait(150);
+        var m = mfaState(), all = [];
+        if (m.verified) all.push({ id: 'mock-factor', factor_type: 'totp', status: 'verified' });
+        else if (m.pending) all.push({ id: 'mock-factor', factor_type: 'totp', status: 'unverified' });
+        return { data: { all: all, totp: all.filter(function (f) { return f.status === 'verified'; }) }, error: null };
+      },
+      unenroll: async function () { var m = mfaState(); m.pending = false; setMfaState(m); return { data: {}, error: null }; },
+      enroll: async function (p) {
+        await wait();
+        if (!p || p.factorType !== 'totp') throw new Error('mock: factorType must be totp');
+        var m = mfaState();
+        if (m.pending) return { data: null, error: { status: 422, code: 'mfa_factor_name_conflict', message: 'A factor with that name already exists' } };
+        m.pending = true; setMfaState(m);
+        return { data: { id: 'mock-factor', type: 'totp', totp: { qr_code: MOCK_QR, secret: 'MOCKSECRETMOCKSECRET', uri: '' } }, error: null };
+      },
+      challengeAndVerify: async function (p) {
+        await wait();
+        var m = mfaState();
+        if (!p || p.factorId !== 'mock-factor' || !/^[0-9]{6}$/.test(p.code) || p.code === '000000') return { data: null, error: { status: 422, code: 'mfa_verification_failed', message: 'Invalid TOTP code entered' } };
+        m.verified = true; m.pending = false; m.aal2 = true; setMfaState(m);
+        return { data: {}, error: null };
+      }
+    };
     var auth = {
+      mfa: mfa,
       getSession: async function () { return { data: { session: session() }, error: null }; },
       onAuthStateChange: function (fn) { listeners.push(fn); return { data: { subscription: { unsubscribe: function () {} } } }; },
       signInWithPassword: async function (p) {
@@ -190,7 +228,7 @@
         if (!p.password || p.password.length < MIN_PASSWORD) return { data: {}, error: { status: 422, code: 'weak_password', message: 'Password is too weak' } };
         return { data: {}, error: null };
       },
-      signOut: async function () { setSession(null); return { error: null }; }
+      signOut: async function () { setSession(null); sessionStorage.removeItem(MKEY); return { error: null }; }
     };
 
     // fixture ------------------------------------------------------------
@@ -313,6 +351,10 @@
       var s = session();
       if (!s) fail(401, 'not_signed_in', 'Your session ended. Sign in again.');
       if (/^noaccess@/i.test(s.user.email)) fail(403, 'not_authorized', 'This account does not have dashboard access.');
+      // Same order as the real API: dashboard access first, then two-step sign-in.
+      var m = mfaState();
+      if (!m.verified) fail(403, 'verified_mfa_required', 'Verify this account session before changing supplier orders.');
+      if (!m.aal2) fail(403, 'mfa_verification_required', 'Verify this account session before changing supplier orders.');
       body = body || {};
       switch (action) {
         case 'whoami': return { email: s.user.email, displayName: 'Mock supplier', role: 'supplier' };
@@ -381,10 +423,11 @@
   var state = {
     me: null, filter: null, search: '', orders: [], total: 0, counts: null,
     selectedId: null, detail: null, listSeq: 0, detailSeq: 0, busy: false, codeEmail: '',
-    lastRowFocus: null, openForm: null
+    lastRowFocus: null, openForm: null,
+    fromCode: false, mfaFactorId: null, mfaConfirmed: false
   };
 
-  var VIEWS = ['view-boot', 'view-signin', 'view-code-request', 'view-code-verify', 'view-set-password', 'view-app'];
+  var VIEWS = ['view-boot', 'view-signin', 'view-code-request', 'view-code-verify', 'view-mfa-setup', 'view-mfa-verify', 'view-set-password', 'view-app'];
   function showView(id) {
     VIEWS.forEach(function (v) { $(v).hidden = v !== id; });
     $('account').hidden = id !== 'view-app';
@@ -543,16 +586,95 @@
     finally { setBusy(btn, false); }
   });
 
+  // ---------- two-step sign-in (authenticator app) ----------
+  // The API answers 403 verified_mfa_required when the account has no authenticator yet, and 403
+  // mfa_verification_required when it has one but this session hasn't entered a code. It checks dashboard access
+  // BEFORE either, so only people who already have access are ever asked to set one up.
+  var MFA_FAILED_MSG = "Two-step sign-in couldn't be completed. Sign in again, and if it keeps happening email support@meierwerks.com.";
+  function mfaCode(err) {
+    if (!(err instanceof ApiError) || err.status !== 403) return null;
+    return err.code === 'verified_mfa_required' || err.code === 'mfa_verification_required' ? err.code : null;
+  }
+  async function startMfa() {
+    // A second refusal straight after a code was accepted means the server and this page disagree: stop, don't loop.
+    if (state.mfaConfirmed) { state.mfaConfirmed = false; await signOut(MFA_FAILED_MSG); return; }
+    try {
+      var lf = await backend.auth.mfa.listFactors();
+      if (lf.error) throw lf.error;
+      var all = (lf.data && lf.data.all) || [];
+      var totp = all.filter(function (f) { return f.factor_type === 'totp'; });
+      var verified = totp.filter(function (f) { return f.status === 'verified'; })[0];
+      if (verified) {
+        state.mfaFactorId = verified.id;
+        $('mfa-verify-code').value = ''; hide($('mfa-verify-error'));
+        showView('view-mfa-verify');
+        return;
+      }
+      // Clear any setup that was started and never finished, then start a fresh one.
+      for (var i = 0; i < totp.length; i++) {
+        var un = await backend.auth.mfa.unenroll({ factorId: totp[i].id });
+        if (un.error) throw un.error;
+      }
+      var en = await backend.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Order dashboard', issuer: 'MW Acoustics' });
+      if (en.error) throw en.error;
+      state.mfaFactorId = en.data.id;
+      $('mfa-qr').src = en.data.totp.qr_code;
+      $('mfa-secret').textContent = en.data.totp.secret;
+      $('mfa-setup-code').value = ''; hide($('mfa-setup-error'));
+      showView('view-mfa-setup');
+    } catch (e) {
+      await signOut(isNetwork(e) ? NETWORK_MSG : MFA_FAILED_MSG);
+    }
+  }
+  function wireMfaForm(prefix, busyLabel) {
+    var input = $(prefix + '-code'), errBox = $(prefix + '-error'), btn = $(prefix + '-submit');
+    input.addEventListener('input', function () {
+      var digits = this.value.replace(/\D/g, '').slice(0, 6);
+      if (digits !== this.value) this.value = digits;
+    });
+    $(prefix + '-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var code = input.value.replace(/\D/g, '');
+      hide(errBox);
+      if (code.length !== 6) { show(errBox, 'Enter all 6 digits of the code.'); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      input.removeAttribute('aria-invalid');
+      setBusy(btn, true, busyLabel);
+      try {
+        var r = await backend.auth.mfa.challengeAndVerify({ factorId: state.mfaFactorId, code: code });
+        if (r.error) {
+          if (isRateLimit(r.error)) show(errBox, 'Too many attempts. Wait a minute, then try the newest code.');
+          else if (isNetwork(r.error)) show(errBox, NETWORK_MSG);
+          else show(errBox, "That code didn't work. Codes change every 30 seconds — type the newest one from the app.");
+          input.value = ''; input.focus();
+          return;
+        }
+        input.value = '';
+        $('mfa-qr').removeAttribute('src'); $('mfa-secret').textContent = '';
+        state.mfaConfirmed = true;
+        await afterSignIn(state.fromCode);
+      } catch (x) { show(errBox, NETWORK_MSG); }
+      finally { setBusy(btn, false); }
+    });
+  }
+  wireMfaForm('mfa-setup', 'Turning on…');
+  wireMfaForm('mfa-verify', 'Checking…');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mfa-sign-out]'), function (b) {
+    b.addEventListener('click', function () { signOut(null).then(function () { show($('signin-info'), 'You are signed out.'); }); });
+  });
+
   async function afterSignIn(fromCode) {
+    state.fromCode = !!fromCode;
     try {
       state.me = await backend.api('whoami');
     } catch (err) {
+      if (mfaCode(err)) { await startMfa(); return; }
       if (err instanceof ApiError && err.status === 403) { await signOut("This account doesn't have dashboard access."); return; }
       if (err instanceof ApiError && err.status === 401) { await signOut('Your session ended. Sign in again.'); return; }
       await backend.auth.signOut();
       goSignIn(err instanceof ApiError ? err.detail : NETWORK_MSG);
       return;
     }
+    state.mfaConfirmed = false;
     if (fromCode) {
       $('set-password-username').value = state.me.email || state.codeEmail;
       hide($('set-password-error'));
@@ -567,6 +689,8 @@
     try { await backend.auth.signOut(); } catch (e) { /* local session is cleared regardless */ }
     try { sessionStorage.clear(); } catch (e) {}
     state.me = null; state.orders = []; state.detail = null; state.selectedId = null; state.filter = null;
+    state.mfaFactorId = null; state.mfaConfirmed = false; state.fromCode = false;
+    $('mfa-qr').removeAttribute('src'); $('mfa-secret').textContent = '';
     clear($('rows')); closeDetail(true);
     goSignIn(message);
   }
@@ -574,6 +698,8 @@
 
   function handleAuthError(err) {
     if (err instanceof ApiError && err.status === 401) { signOut('Your session ended. Sign in again.'); return true; }
+    // The session lost its two-step confirmation mid-use: ask for the code again rather than claiming "no access".
+    if (mfaCode(err)) { state.me = null; closeDetail(true); startMfa(); return true; }
     if (err instanceof ApiError && err.status === 403 && err.code === 'not_authorized') { signOut("This account doesn't have dashboard access."); return true; }
     return false;
   }
@@ -1076,7 +1202,7 @@
     if (MOCK) {
       // Built only in local mock mode, so no test hints exist in the production page (mwacoustic.com can never be MOCK).
       var banner = h('div', { class: 'mock-banner', role: 'note' },
-        'Local mock mode — no live data. Any password of 15+ characters signs in; any 8-digit code except 00000000 works. An email starting with noaccess@ has no dashboard access.');
+        'Local mock mode — no live data. Any password of 15+ characters signs in; any 8-digit code except 00000000 works. An email starting with noaccess@ has no dashboard access. Two-step: any 6-digit code except 000000 works; enrolled@ already has an authenticator.');
       document.body.insertBefore(banner, document.body.firstChild);
     }
     if (!backend) {

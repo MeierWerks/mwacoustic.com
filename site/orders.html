@@ -4,6 +4,8 @@
   Source: portal/orders.html (+ portal/orders.css, portal/orders.js). build.py copies these VERBATIM to
   site/orders.html and site/assets/portal/ — never edit the copies in site/.
   Contract: SUPPLIER-ORDER-DASHBOARD-CONTRACT.md (2026-09-16), "Supplier API" and "Dashboard sign-in".
+  Two-step sign-in (2026-12-21): the supplier-portal API requires a verified authenticator factor (AAL2); the
+  view-mfa-setup / view-mfa-verify screens enrol and challenge it.
 -->
 <html lang="en">
 <head>
@@ -90,6 +92,43 @@
         <button type="button" class="link" id="code-resend">Send a new code</button>
         <button type="button" class="link" data-back-to-signin>Back to sign in</button>
       </div>
+    </div>
+  </section>
+
+  <section class="auth" id="view-mfa-setup" hidden aria-labelledby="mfa-setup-title">
+    <div class="card">
+      <h1 id="mfa-setup-title">Set up two-step sign-in</h1>
+      <p class="muted">This dashboard can approve refunds, so every sign-in also needs a 6-digit code from an authenticator app on your phone, such as Microsoft Authenticator or Google Authenticator. You set this up once.</p>
+      <ol class="steps">
+        <li>Open your authenticator app and add an account.</li>
+        <li>Scan this code with your phone.
+          <img class="qr" id="mfa-qr" alt="QR code to scan with your authenticator app" width="188" height="188">
+          <span class="hint">Can't scan it? Type this key into the app instead: <code id="mfa-secret"></code></span>
+        </li>
+        <li>Type the 6-digit code the app shows.</li>
+      </ol>
+      <div class="notice notice-error" id="mfa-setup-error" role="alert" hidden></div>
+      <form id="mfa-setup-form" method="post" novalidate>
+        <label for="mfa-setup-code">6-digit code</label>
+        <input id="mfa-setup-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required class="code-input" spellcheck="false">
+        <button type="submit" class="btn btn-primary btn-block" id="mfa-setup-submit">Turn on and continue</button>
+      </form>
+      <button type="button" class="link" data-mfa-sign-out>Sign out</button>
+    </div>
+  </section>
+
+  <section class="auth" id="view-mfa-verify" hidden aria-labelledby="mfa-verify-title">
+    <div class="card">
+      <h1 id="mfa-verify-title">Enter your authenticator code</h1>
+      <p class="muted">Open the authenticator app on your phone and type the 6-digit code it shows for MW Acoustics.</p>
+      <div class="notice notice-error" id="mfa-verify-error" role="alert" hidden></div>
+      <form id="mfa-verify-form" method="post" novalidate>
+        <label for="mfa-verify-code">6-digit code</label>
+        <input id="mfa-verify-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required class="code-input" spellcheck="false">
+        <button type="submit" class="btn btn-primary btn-block" id="mfa-verify-submit">Continue</button>
+      </form>
+      <p class="hint">Lost the phone or the app? Email support@meierwerks.com and we'll reset it.</p>
+      <button type="button" class="link" data-mfa-sign-out>Sign out</button>
     </div>
   </section>
 
